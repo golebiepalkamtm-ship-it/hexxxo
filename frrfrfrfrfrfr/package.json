@@ -3,10 +3,6 @@
   "version": "1.0.0",
   "description": "Enterprise Dating & Streaming Platform",
   "private": true,
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ],
   "scripts": {
     "dev": "npm run dev:all",
     "dev:gateway": "npm run dev -w @enterprise/api-gateway",
