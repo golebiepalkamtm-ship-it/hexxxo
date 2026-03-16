@@ -1,0 +1,35 @@
+{
+  "name": "enterprise-platform-monorepo",
+  "version": "1.0.0",
+  "description": "Enterprise Dating & Streaming Platform",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev:all",
+    "dev:gateway": "npm run dev -w @enterprise/api-gateway",
+    "dev:auth": "npm run dev -w @enterprise/auth-service",
+    "dev:dating": "npm run dev -w @enterprise/dating-service",
+    "dev:streaming": "npm run dev -w @enterprise/streaming-service",
+    "dev:classifieds": "npm run dev -w @enterprise/classifieds-service",
+    "dev:billing": "npm run dev -w @enterprise/billing-service",
+    "dev:messaging": "npm run dev -w @enterprise/messaging-service",
+    "dev:moderation": "npm run dev -w @enterprise/moderation-service",
+    "dev:notification": "npm run dev -w @enterprise/notification-service",
+    "dev:search": "npm run dev -w @enterprise/search-service",
+    "dev:social": "npm run dev -w @enterprise/social-service",
+    "dev:frontend": "npm run dev -w frontend",
+    "dev:all": "powershell -Command \"$env:KAFKAJS_NO_PARTITIONER_WARNING=1; $env:NODE_OPTIONS='--no-deprecation'; concurrently -k -p '[{name}]' -n 'GW,AUTH,DATE,STRM,CLS,BILL,MSG,MOD,NOTI,SCH,SOC,NEXT' -c 'cyan,magenta,green,yellow,blue,white,cyan,magenta,green,yellow,blue,white' 'npm run dev:gateway' 'npm run dev:auth' 'npm run dev:dating' 'npm run dev:streaming' 'npm run dev:classifieds' 'npm run dev:billing' 'npm run dev:messaging' 'npm run dev:moderation' 'npm run dev:notification' 'npm run dev:search' 'npm run dev:social' 'npm run dev:frontend'\"",
+    "restart": "powershell -ExecutionPolicy Bypass -File scripts/kill_and_start.ps1",
+    "clean": "powershell -ExecutionPolicy Bypass -Command \"Get-NetTCPConnection -LocalPort 5000, 5005, 5010, 5020, 5030, 5040, 5050, 5070, 5080, 5090, 5100, 5110 -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }\""
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "eslint": "^9.39.4"
+  },
+  "dependencies": {
+    "@fastify/helmet": "^13.0.2"
+  }
+}

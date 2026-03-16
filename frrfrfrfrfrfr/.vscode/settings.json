@@ -1,0 +1,7 @@
+{
+    "mcpFigma.aiAssistant": "github-copilot",
+    "mcpFigma.autoStartWebSocket": true,
+    "editor.tabCompletion": "on",
+    "diffEditor.codeLens": true,
+    "MutableAI.upsell": true
+}
