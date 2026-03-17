@@ -10,8 +10,10 @@ import {
 } from "framer-motion";
 import { Heart, X, Sparkles, MapPin } from "lucide-react";
 import { datingService, type SwipeCard } from "@/lib/api";
+import { useAuth } from "@/context/AuthContext";
 
 export const DatingSwipe = ({ onMatch }: { onMatch?: (card: SwipeCard) => void }) => {
+  const { user } = useAuth();
   const [cards, setCards] = useState<SwipeCard[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -39,23 +41,37 @@ export const DatingSwipe = ({ onMatch }: { onMatch?: (card: SwipeCard) => void }
   const opacityLike = useTransform(x, [50, 150], [0, 1]);
   const opacityNope = useTransform(x, [-150, -50], [1, 0]);
 
-  const removeCard = (id: number) => {
+  const removeCard = (id: string) => {
     setCards((prev) => prev.filter((c) => c.id !== id));
   };
 
-  const handleDragEnd = (
+  const handleDragEnd = async (
     _event: MouseEvent | TouchEvent | PointerEvent,
     info: PanInfo,
-    id: number,
+    id: string,
   ) => {
     const threshold = 120;
+    if (!user) return;
+
     if (info.offset.x > threshold) {
-      if (onMatch) {
-         const matchedCard = cards.find(c => c.id === id);
-         if (matchedCard) onMatch(matchedCard);
+      // LIKE
+      try {
+        const res = await datingService.like(user.id, id);
+        if (res.match && onMatch) {
+           const matchedCard = cards.find(c => c.id === id);
+           if (matchedCard) onMatch(matchedCard);
+        }
+      } catch (err) {
+        console.error(err);
       }
       removeCard(id);
     } else if (info.offset.x < -threshold) {
+      // DISLIKE
+      try {
+        await datingService.dislike(user.id, id);
+      } catch (err) {
+        console.error(err);
+      }
       removeCard(id);
     } else {
       x.set(0);

@@ -164,6 +164,163 @@ app.post("/api/like", async (req, res) => {
   }
 });
 
+app.post("/api/posts/create", async (req, res) => {
+  const { userId, content, mediaUrls = [], visibility = "public" } = req.body;
+  try {
+    const { data: post, error } = await supabase
+      .from("posts")
+      .insert({
+        user_id: userId,
+        content,
+        media_urls: mediaUrls,
+        visibility
+      })
+      .select("*, profiles(username, avatar_url)")
+      .single();
+
+    if (error) throw error;
+
+    if (isKafkaConnected) {
+      await producer.send({
+        topic: "social.post_created",
+        messages: [{ value: JSON.stringify({ postId: post.id, userId, timestamp: new Date() }) }]
+      });
+    }
+
+    res.json({ success: true, post });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.post("/api/follow", async (req, res) => {
+  const { followerId, followingId } = req.body;
+  try {
+    const { error } = await supabase
+      .from("user_follow")
+      .insert({ follower_id: followerId, following_id: followingId });
+
+    if (error) throw error;
+
+    if (isKafkaConnected) {
+      await producer.send({
+        topic: "social.follow",
+        messages: [{ value: JSON.stringify({ followerId, followingId, timestamp: new Date() }) }]
+      });
+    }
+
+    res.json({ success: true });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.post("/api/unfollow", async (req, res) => {
+  const { followerId, followingId } = req.body;
+  try {
+    const { error } = await supabase
+      .from("user_follow")
+      .delete()
+      .eq("follower_id", followerId)
+      .eq("following_id", followingId);
+
+    if (error) throw error;
+    res.json({ success: true });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get("/api/user/:userId", async (req, res) => {
+  const { userId } = req.params;
+  try {
+    const { data: profile, error } = await supabase
+      .from("profiles")
+      .select("*")
+      .eq("id", userId)
+      .single();
+
+    if (error) throw error;
+
+    const { count: followersCount } = await supabase
+      .from("user_follow")
+      .select("*", { count: "exact", head: true })
+      .eq("following_id", userId);
+
+    const { count: followingCount } = await supabase
+      .from("user_follow")
+      .select("*", { count: "exact", head: true })
+      .eq("follower_id", userId);
+
+    const { data: posts } = await supabase
+      .from("posts")
+      .select("*")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false })
+      .limit(20);
+
+    res.json({
+      ...profile,
+      followersCount: followersCount || 0,
+      followingCount: followingCount || 0,
+      posts: posts || []
+    });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.post("/api/comments/create", async (req, res) => {
+  const { postId, userId, content, parentId = null } = req.body;
+  try {
+    const { data: comment, error } = await supabase
+      .from("comments")
+      .insert({
+        post_id: postId,
+        user_id: userId,
+        content,
+        parent_id: parentId
+      })
+      .select("*, profiles(username, avatar_url)")
+      .single();
+
+    if (error) throw error;
+
+    const { data: currentPost } = await supabase
+      .from("posts")
+      .select("comments_count")
+      .eq("id", postId)
+      .single();
+    
+    if (currentPost) {
+      await supabase
+        .from("posts")
+        .update({ comments_count: (currentPost.comments_count || 0) + 1 })
+        .eq("id", postId);
+    }
+
+    res.json({ success: true, comment });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get("/api/comments/:postId", async (req, res) => {
+  const { postId } = req.params;
+  try {
+    const { data: comments, error } = await supabase
+      .from("comments")
+      .select("*, profiles(username, avatar_url)")
+      .eq("post_id", postId)
+      .order("created_at", { ascending: true });
+
+    if (error) throw error;
+    res.json(comments || []);
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
 app.get("/health", (req, res) => {
   res.json({ status: "UP", service: "SOCIAL_SERVICE_MEDIA" });
 });

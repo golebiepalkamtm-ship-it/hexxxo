@@ -1,10 +1,16 @@
 @import "tailwindcss";
 
 @theme {
-  --color-neon-pink: #ff007f;
-  --color-neon-purple: #9d00ff;
-  --color-neon-blue: #0070ff;
-  --color-neon-green: #39ff14;
+  --color-hexxxo-pink: #ff007f;
+  --color-hexxxo-purple: #9d00ff;
+  --color-hexxxo-blue: #0070ff;
+  --color-hexxxo-cyan: #00f3ff;
+  --color-hexxxo-green: #39ff14;
+
+  --color-neon-pink: var(--color-hexxxo-pink);
+  --color-neon-purple: var(--color-hexxxo-purple);
+  --color-neon-blue: var(--color-hexxxo-blue);
+  --color-neon-green: var(--color-hexxxo-green);
   --color-background: #050505;
 
   --animate-ambient-breathe: ambient-breathe 8s ease-in-out infinite;
@@ -22,31 +28,175 @@
 }
 
 @layer base {
-  :root {
-    --background: 0 0% 2%;
-    --foreground: 0 0% 98%;
-  }
-
   body {
-    @apply bg-background text-foreground antialiased;
+    @apply bg-[#050505] text-white antialiased;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 }
 
 @layer components {
   .glass-card {
-    @apply bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl transition-all duration-300;
+    @apply relative overflow-hidden backdrop-blur-3xl rounded-[2.5rem] transition-all duration-700 ease-out;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.03) 0%, rgba(5, 5, 8, 0.8) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    box-shadow: 
+      0 20px 50px -10px rgba(0, 0, 0, 0.8),
+      inset 0 1px 1px rgba(255, 255, 255, 0.03);
   }
 
-  .glass-card:hover {
-    @apply bg-white/10 border-white/20 shadow-[0_0_30px_rgba(255,0,127,0.1)];
-  }
+  /* --- ULTIMATE LUXURY CARD SYSTEM --- */
 
   .neon-text-pink {
-    text-shadow: 0 0 10px var(--color-neon-pink), 0 0 20px var(--color-neon-pink);
+    @apply font-black italic;
+    text-shadow: 0 0 15px rgba(255, 0, 127, 0.5), 0 0 30px rgba(255, 0, 127, 0.2);
+  }
+
+
+  .neon-border::before {
+    content: '';
+    @apply absolute inset-0 rounded-[inherit] border border-transparent bg-linear-to-r from-hexxxo-pink via-hexxxo-purple to-hexxxo-cyan [mask-composite:exclude] [mask:linear-gradient(#fff_0_0)_content-box,linear-gradient(#fff_0_0)] p-[1px] opacity-30 transition-opacity duration-500;
+  }
+
+  .neon-border:hover::before {
+    @apply opacity-100;
+  }
+
+  /* --- ULTIMATE LUXURY CARD SYSTEM --- */
+  .luxury-card,
+  .neon-glass,
+  .holo-card {
+    @apply relative backdrop-blur-3xl rounded-[3rem] transition-all duration-700;
+    /* Base Glass Background with Central Spotlight */
+    background: 
+      radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.03) 0%, transparent 70%),
+      linear-gradient(165deg, 
+        rgba(255, 255, 255, 0.05) 0%, 
+        rgba(255, 0, 127, 0.01) 30%,
+        rgba(0, 243, 255, 0.01) 70%,
+        rgba(10, 10, 15, 0.95) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 
+      0 30px 60px -20px rgba(0, 0, 0, 0.8),
+      inset 0 1px 2px rgba(255, 255, 255, 0.05);
+
+    --x: 50%;
+    --y: 50%;
+  }
+
+  /* Internal Clipped Layers (Hologram & Foil) */
+  .luxury-card::before,
+  .neon-glass::before,
+  .holo-card::before {
+    content: "";
+    @apply absolute inset-0 rounded-[inherit] pointer-events-none transition-all duration-700 overflow-hidden;
+    z-index: 1;
+    
+    /* Holographic Foil Base - Full Spectrum */
+    background-image: 
+      linear-gradient(
+        115deg,
+        transparent 0%,
+        rgba(255, 0, 127, 0.15) 15%,
+        rgba(157, 0, 255, 0.15) 30%,
+        rgba(0, 112, 255, 0.15) 45%,
+        rgba(0, 243, 255, 0.15) 60%,
+        rgba(57, 255, 20, 0.1) 75%,
+        transparent 100%
+      ),
+      radial-gradient(
+        farthest-corner circle at var(--x) var(--y),
+        rgba(255, 255, 255, 0.35) 0%,
+        rgba(255, 255, 255, 0) 65%
+      );
+    background-size: 200% 200%;
+    background-position: var(--x) var(--y);
+    mix-blend-mode: overlay;
+    opacity: 0.35;
+    animation: holo-sparkle 20s ease infinite;
+  }
+
+  /* Border & Corner Glows */
+  .luxury-card::after,
+  .neon-glass::after,
+  .holo-card::after {
+    content: "";
+    @apply absolute inset-0 rounded-[inherit] pointer-events-none transition-all duration-700;
+    z-index: 2;
+    padding: 1.5px;
+    background: 
+      radial-gradient(circle at 0% 0%, var(--color-hexxxo-pink) 0%, transparent 80px),
+      radial-gradient(circle at 100% 0%, var(--color-hexxxo-purple) 0%, transparent 80px),
+      radial-gradient(circle at 100% 100%, var(--color-hexxxo-cyan) 0%, transparent 80px),
+      radial-gradient(circle at 0% 100%, var(--color-hexxxo-green) 0%, transparent 80px),
+      linear-gradient(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.05));
+    
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    -webkit-mask-composite: xor;
+    opacity: 0.5;
+  }
+
+  /* Ambient Glow Leak - THE "MESSAGES PAGE" LOOK */
+  .luxury-card-glow {
+    @apply absolute inset-[-30px] rounded-[calc(3rem+30px)] pointer-events-none blur-[80px] transition-opacity duration-700;
+    background: 
+      radial-gradient(circle at 0% 0%, var(--color-hexxxo-pink) 0%, transparent 45%),
+      radial-gradient(circle at 100% 0%, var(--color-hexxxo-purple) 0%, transparent 45%),
+      radial-gradient(circle at 100% 100%, var(--color-hexxxo-cyan) 0%, transparent 45%),
+      radial-gradient(circle at 0% 100%, var(--color-hexxxo-green) 0%, transparent 45%);
+    z-index: -1;
+    opacity: 0.18;
+  }
+
+  .luxury-card:hover,
+  .neon-glass:hover,
+  .holo-card:hover {
+    @apply -translate-y-2 border-white/20;
+    box-shadow: 
+      0 50px 100px -30px rgba(0, 0, 0, 0.9),
+      0 0 40px rgba(255, 0, 127, 0.1);
+  }
+
+  .luxury-card:hover .luxury-card-glow,
+  .neon-glass:hover .luxury-card-glow,
+  .holo-card:hover .luxury-card-glow {
+    opacity: 0.3;
+  }
+
+  .luxury-card:hover::before,
+  .neon-glass:hover::before,
+  .holo-card:hover::before {
+    opacity: 0.6;
+    animation-play-state: paused;
+  }
+
+  .luxury-card:hover::after,
+  .neon-glass:hover::after,
+  .holo-card:hover::after {
+    opacity: 1;
+    padding: 2.2px;
+    filter: saturate(1.4) brightness(1.2);
+  }
+
+  @keyframes holo-sparkle {
+    0%, 100% { background-position: 50% 50%; opacity: 0.2; }
+    50% { background-position: 80% 80%; opacity: 0.4; }
+  }
+
+  .holo-shine {
+    @apply absolute inset-0 pointer-events-none z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-[inherit];
+    background: radial-gradient(
+      circle at var(--x) var(--y),
+      rgba(255, 255, 255, 0.4) 0%,
+      transparent 60%
+    );
+    mix-blend-mode: soft-light;
   }
 }
 
 @utility bg-grid-white {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' width='32' height='32' fill='none' stroke='white' stroke-opacity='0.05'%3E%3Cpath d='M0 .5H31.5V32'/%3E%3C/svg%3E");
 }
+
+

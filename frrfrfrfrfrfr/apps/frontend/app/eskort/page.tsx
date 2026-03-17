@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import {
   Activity,
   User,
@@ -16,49 +16,36 @@ import Link from "next/link";
 import DashboardLayout from "@/components/DashboardLayout";
 import { PerspectiveCard } from "@/components/PerspectiveCard";
 
+import { classifiedsService, type Ad } from "@/lib/api";
+
 export default function EskortPage() {
-  const ads = [
-    {
-      city: "Wrocław",
-      price: "200 PLN",
-      type: "Masaż",
-      name: "Kasia",
-      age: 24,
-      img: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=800",
-    },
-    {
-      city: "Warszawa",
-      price: "450 PLN",
-      type: "Private",
-      name: "Julia",
-      age: 22,
-      img: "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=800",
-    },
-    {
-      city: "Kraków",
-      price: "300 PLN",
-      type: "Towarzysko",
-      name: "Elena",
-      age: 25,
-      img: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800",
-    },
-    {
-      city: "Gdańsk",
-      price: "250 PLN",
-      type: "Relax",
-      name: "Jasmina",
-      age: 24,
-      img: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=800",
-    },
-    {
-      city: "Poznań",
-      price: "350 PLN",
-      type: "VIP Service",
-      name: "Maja",
-      age: 26,
-      img: "https://images.unsplash.com/photo-1517260739337-6799d239ce83?w=800",
-    },
-  ];
+  const [ads, setAds] = useState<Ad[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [activeCategory, setActiveCategory] = useState<string | undefined>(undefined);
+
+  useEffect(() => {
+    const fetchAds = async () => {
+      setLoading(true);
+      try {
+        const data = await classifiedsService.getAds(activeCategory);
+        setAds(data || []);
+      } catch (err) {
+        console.error("Failed to fetch ads", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchAds();
+  }, [activeCategory]);
+
+  if (loading) return (
+    <DashboardLayout>
+      <div className="flex flex-col items-center justify-center min-h-screen">
+         <div className="w-16 h-16 border-t-2 border-r-2 border-hexxxo-pink rounded-full animate-spin" />
+         <p className="mt-8 text-white/20 font-black uppercase tracking-[0.5em] italic">Accessing_Selective_Directory...</p>
+      </div>
+    </DashboardLayout>
+  );
 
   return (
     <DashboardLayout>
@@ -101,7 +88,7 @@ export default function EskortPage() {
           {/* ADS STREAM */}
           <div className="col-span-12 xl:col-span-9 space-y-10">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-              {ads.map((ad, i) => (
+              {ads.map((ad: Ad, i: number) => (
                 <PerspectiveCard key={i} className="h-full">
                   <Link
                     href={`/eskort/${ad.name.toLowerCase()}`}
@@ -181,18 +168,19 @@ export default function EskortPage() {
               </h3>
               <div className="space-y-4">
                 {[
-                  "All Entries",
-                  "Elite Models",
-                  "VIP Private",
-                  "Therapeutic",
-                  "Social",
+                  { id: undefined, label: "All Entries" },
+                  { id: "ELITE", label: "Elite Models" },
+                  { id: "VIP", label: "VIP Private" },
+                  { id: "THERAPY", label: "Therapeutic" },
+                  { id: "SOCIAL", label: "Social" },
                 ].map((tag, i) => (
                   <button
                     key={i}
-                    className={`w-full flex justify-between items-center p-5 rounded-2xl border transition-all ${i === 1 ? "bg-hexxxo-pink border-hexxxo-pink text-white shadow-pink-glow" : "bg-white/5 border-transparent text-ivory/40 hover:bg-white/8 hover:text-ivory"}`}
+                    onClick={() => setActiveCategory(tag.id)}
+                    className={`w-full flex justify-between items-center p-5 rounded-2xl border transition-all ${(activeCategory === tag.id || (activeCategory === undefined && tag.id === undefined)) ? "bg-hexxxo-pink border-hexxxo-pink text-white shadow-pink-glow" : "bg-white/5 border-transparent text-ivory/40 hover:bg-white/8 hover:text-ivory"}`}
                   >
                     <span className="text-[10px] font-black uppercase tracking-widest">
-                      {tag}
+                      {tag.label}
                     </span>
                     <span className="text-[8px] opacity-30 italic">
                       {24 + i * 11}

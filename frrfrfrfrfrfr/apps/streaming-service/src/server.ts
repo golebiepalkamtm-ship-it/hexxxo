@@ -164,6 +164,154 @@ wss.on("connection", (ws, req) => {
   });
 });
 
+app.get("/api/streams/live", async (req, res) => {
+  try {
+    const { data: streams, error } = await supabase
+      .from("streams")
+      .select("*, profiles(username, avatar_url, verified)")
+      .eq("status", "live")
+      .order("viewer_count", { ascending: false });
+
+    if (error) throw error;
+    res.json(streams || []);
+  } catch (e: any) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+app.post("/api/stream/start", async (req, res) => {
+  const { streamerId, title, description, category } = req.body;
+  try {
+    const streamKey = `key_${Math.random().toString(36).substr(2, 16)}`;
+    const { data: stream, error } = await supabase
+      .from("streams")
+      .insert({
+        streamer_id: streamerId,
+        title,
+        description,
+        category,
+        status: "live",
+        stream_key: streamKey,
+        rtmp_url: `rtmp://ingest.hexxxo.tv/live/${streamKey}`,
+        started_at: new Date()
+      })
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    if (isKafkaConnected) {
+      await producer.send({
+        topic: "streaming.live_started",
+        messages: [{ value: JSON.stringify({ streamId: stream.id, streamerId, timestamp: new Date() }) }]
+      });
+    }
+
+    res.json({ success: true, stream });
+  } catch (e: any) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+app.post("/api/stream/end", async (req, res) => {
+  const { streamId } = req.body;
+  try {
+    const { error } = await supabase
+      .from("streams")
+      .update({ status: "offline", ended_at: new Date() })
+      .eq("id", streamId);
+
+    if (error) throw error;
+    res.json({ success: true });
+  } catch (e: any) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+app.post("/api/stream/tip", async (req, res) => {
+  const { streamId, userId, amount, message = "" } = req.body;
+  try {
+    const { data: stream } = await supabase
+      .from("streams")
+      .select("streamer_id")
+      .eq("id", streamId)
+      .single();
+
+    if (!stream) return res.status(404).json({ error: "Stream not found" });
+
+    const billingResponse = await axios.post(`${process.env.BILLING_SERVICE_URL || 'http://localhost:4020'}/api/spend`, {
+      userId,
+      amount,
+      type: "tip",
+      referenceId: streamId,
+      targetUserId: stream.streamer_id
+    });
+
+    if (billingResponse.data.success) {
+      rooms.get(streamId)?.forEach(client => {
+        if (client.readyState === WebSocket.OPEN) {
+          client.send(JSON.stringify({
+            type: "tip",
+            userId,
+            amount,
+            message,
+            timestamp: new Date()
+          }));
+        }
+      });
+
+      if (isKafkaConnected) {
+        await producer.send({
+          topic: "billing.tip",
+          messages: [{ value: JSON.stringify({ streamId, userId, amount, targetUserId: stream.streamer_id }) }]
+        });
+      }
+
+      res.json({ success: true });
+    } else {
+      res.status(402).json({ error: "Insufficient tokens" });
+    }
+  } catch (e: any) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+app.get("/api/stream/:streamId", async (req, res) => {
+  const { streamId } = req.params;
+  try {
+    const { data: stream, error } = await supabase
+      .from("streams")
+      .select("*, profiles(username, avatar_url, verified)")
+      .eq("id", streamId)
+      .single();
+
+    if (error) throw error;
+    res.json(stream);
+  } catch (e: any) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+app.post("/api/stream/viewer-join", async (req, res) => {
+  const { streamId } = req.body;
+  try {
+    await supabase.rpc("increment_viewer_count", { stream_id: streamId });
+    res.json({ success: true });
+  } catch (e: any) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+app.post("/api/stream/viewer-leave", async (req, res) => {
+  const { streamId } = req.body;
+  try {
+    await supabase.rpc("decrement_viewer_count", { stream_id: streamId });
+    res.json({ success: true });
+  } catch (e: any) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
 app.get("/health", (req, res) => {
   res.json({ status: "UP", service: "STREAMING_WEBRTC_RTMP" });
 });

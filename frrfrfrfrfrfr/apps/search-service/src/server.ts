@@ -79,6 +79,43 @@ app.get("/api/search", async (req, res) => {
       }));
     }
 
+    // 4. Search Content Feed (Social)
+    if (!type || type === "SOCIAL") {
+      const { data: posts } = await supabase
+        .from("posts")
+        .select("id, content, profiles(username, location)")
+        .ilike("content", searchTerm)
+        .limit(10);
+
+      (posts || []).forEach((p: any) => results.push({
+        id: p.id,
+        type: "SOCIAL",
+        name: p.profiles?.username || "Użytkownik",
+        category: "Post",
+        city: p.profiles?.location,
+        description: p.content
+      }));
+    }
+
+    // 5. Search Dating Profiles
+    if (!type || type === "DATING") {
+      const { data: datingProfiles } = await supabase
+        .from("profiles")
+        .select("id, username, bio, location, role")
+        .eq("role", "model")
+        .ilike("username", searchTerm)
+        .limit(10);
+
+      (datingProfiles || []).forEach(p => results.push({
+        id: p.id,
+        type: "DATING",
+        name: p.username,
+        category: "Dating",
+        city: p.location,
+        description: p.bio
+      }));
+    }
+
     res.json(results);
   } catch (e: any) {
     res.status(500).json({ error: e.message });

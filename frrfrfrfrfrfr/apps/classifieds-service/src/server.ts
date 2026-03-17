@@ -61,6 +61,134 @@ app.get("/api/categories", (req, res) => {
   ]);
 });
 
+app.post("/api/ads/create", async (req, res) => {
+  const { userId, title, description, category, price, location, contactPhone, contactEmail } = req.body;
+  try {
+    const { data: ad, error } = await supabase
+      .from("services")
+      .insert({
+        user_id: userId,
+        title,
+        description,
+        category,
+        price,
+        location,
+        contact_phone: contactPhone,
+        contact_email: contactEmail,
+        status: "active"
+      })
+      .select()
+      .single();
+
+    if (error) throw error;
+    res.json({ success: true, ad });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.put("/api/ads/:adId", async (req, res) => {
+  const { adId } = req.params;
+  const { title, description, price, location } = req.body;
+  try {
+    const { data: ad, error } = await supabase
+      .from("services")
+      .update({ title, description, price, location, updated_at: new Date() })
+      .eq("id", adId)
+      .select()
+      .single();
+
+    if (error) throw error;
+    res.json({ success: true, ad });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.delete("/api/ads/:adId", async (req, res) => {
+  const { adId } = req.params;
+  try {
+    const { error } = await supabase
+      .from("services")
+      .update({ status: "inactive" })
+      .eq("id", adId);
+
+    if (error) throw error;
+    res.json({ success: true });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.post("/api/ads/:adId/unlock-contact", async (req, res) => {
+  const { adId } = req.params;
+  const { userId } = req.body;
+  const unlockCost = 5;
+
+  try {
+    const { data: ad, error: adError } = await supabase
+      .from("services")
+      .select("contact_phone, contact_email, user_id")
+      .eq("id", adId)
+      .single();
+
+    if (adError || !ad) return res.status(404).json({ error: "Ad not found" });
+
+    const axios = require("axios");
+    const billingResponse = await axios.post(`${process.env.BILLING_SERVICE_URL || 'http://localhost:4020'}/api/spend`, {
+      userId,
+      amount: unlockCost,
+      type: "contact_unlock",
+      referenceId: adId,
+      targetUserId: ad.user_id
+    });
+
+    if (billingResponse.data.success) {
+      res.json({
+        success: true,
+        contact: {
+          phone: ad.contact_phone,
+          email: ad.contact_email
+        }
+      });
+    } else {
+      res.status(402).json({ error: "Insufficient tokens" });
+    }
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get("/api/ads/:adId", async (req, res) => {
+  const { adId } = req.params;
+  try {
+    const { data: ad, error } = await supabase
+      .from("services")
+      .select("*, service_media(url), profiles(username, avatar_url)")
+      .eq("id", adId)
+      .single();
+
+    if (error) throw error;
+
+    const { data: currentAd } = await supabase
+      .from("services")
+      .select("views_count")
+      .eq("id", adId)
+      .single();
+    
+    if (currentAd) {
+      await supabase
+        .from("services")
+        .update({ views_count: (currentAd.views_count || 0) + 1 })
+        .eq("id", adId);
+    }
+
+    res.json(ad);
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
 app.get("/health", (req, res) => {
   res.json({ status: "UP", service: "CLASSIFIEDS_MARKETPLACE" });
 });

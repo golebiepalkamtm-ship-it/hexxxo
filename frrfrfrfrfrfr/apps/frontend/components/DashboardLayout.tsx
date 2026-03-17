@@ -56,48 +56,56 @@ const NavItem = ({
   const colorValue = color.startsWith("#") ? color : `var(--color-${color})`;
 
   return (
-    <Link
-      href={href}
-      className={`group flex items-center gap-4 py-3 px-5 transition-all cursor-pointer relative rounded-2xl neon-glass border-none ${
-        active
-          ? "border-hexxxo-purple/50 shadow-[0_0_25px_rgba(188,19,254,0.2)]"
-          : "text-white/60 hover:text-white hover:pl-7"
-      }`}
-    >
-      <span className="shine" />
-      <span className="glow" />
-      <div className="inner flex items-center gap-4 w-full relative z-10">
-        <div className="relative">
-          <div
-            className={`w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-500 relative z-10 ${
-              active
-                ? "bg-gradient-to-br from-green-500/15 to-green-500/10 scale-110"
-                : "bg-white/5 group-hover:bg-gradient-to-br group-hover:from-green-500/12 group-hover:to-green-500/8 group-hover:scale-110"
+    <Link href={href}>
+      <motion.div
+        whileHover={{ scale: 1.02, x: 5 }}
+        whileTap={{ scale: 0.98 }}
+        className={`group luxury-card px-6 py-4 transition-all duration-500 overflow-visible relative ${
+          active 
+            ? "text-white opacity-100" 
+            : "text-white/40 hover:text-white"
+        }`}
+      >
+        {active && (
+          <div className="absolute inset-0 border-2 border-hexxxo-cyan/30 rounded-3xl shadow-[0_0_20px_rgba(0,243,255,0.2)] pointer-events-none" />
+        )}
+        
+        <div className="inner flex items-center gap-4 w-full relative z-10">
+          <div className="relative">
+            <div
+              className={`w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-500 relative z-10 ${
+                active
+                  ? "bg-white/10 scale-110 shadow-[0_0_20px_rgba(255,45,117,0.2)]"
+                  : "bg-white/5 group-hover:bg-white/10 group-hover:scale-110"
+              }`}
+            >
+              <Icon
+                className={`w-6 h-6 transition-all duration-500 relative z-10 ${active ? "scale-110" : "group-hover:scale-110"}`}
+                style={{
+                  color: active ? colorValue : undefined,
+                }}
+              />
+            </div>
+            {active && (
+              <div 
+                className="absolute inset-0 blur-xl opacity-40 animate-pulse"
+                style={{ backgroundColor: colorValue }}
+              />
+            )}
+          </div>
+
+          <span
+            className={`text-[12px] font-black uppercase tracking-[0.2em] transition-all duration-500 ${
+              active ? "text-white italic" : "text-white/40 group-hover:text-white group-hover:translate-x-1"
             }`}
           >
-            <Icon
-              className={`w-6 h-6 transition-all duration-500 relative z-10 ${active ? "scale-110" : "group-hover:scale-110"}`}
-              style={{
-                color: active ? colorValue : undefined,
-              }}
-            />
-          </div>
+            {label}
+          </span>
+          {active && (
+            <div className="ml-auto w-1.5 h-1.5 rounded-full bg-hexxxo-cyan shadow-[0_0_10px_#00f3ff]" />
+          )}
         </div>
-
-        <span
-          className={`text-[12px] font-bold tracking-wide uppercase leading-tight transition-all duration-500 relative z-10 ${active ? "text-white" : "text-white/70 group-hover:text-white group-hover:tracking-wider"}`}
-        >
-          {label}
-        </span>
-
-        {active && (
-          <motion.div
-            layoutId="activePointer"
-            className="absolute right-4 w-1.5 h-1.5 rounded-full animate-pulse"
-            style={{ backgroundColor: colorValue }}
-          />
-        )}
-      </div>
+      </motion.div>
     </Link>
   );
 };
@@ -114,10 +122,10 @@ const DropdownPanel = ({
     animate={{ opacity: 1, y: 0, scale: 1 }}
     exit={{ opacity: 0, y: 15, scale: 0.95 }}
     transition={{ type: "spring", damping: 25, stiffness: 400 }}
-    className="absolute top-[85px] right-0 w-[420px] glass-card rounded-4xl border border-white/20 shadow-[0_30px_100px_rgba(0,0,0,0.95)] overflow-hidden z-1000 bg-background/99 backdrop-blur-3xl"
+    className="absolute top-[85px] right-0 w-[420px] luxury-card p-0 shadow-[0_30px_100px_rgba(0,0,0,0.95)] overflow-hidden z-1000"
   >
     <div className="p-7 border-b border-white/10 bg-white/5 flex items-center justify-between">
-      <h3 className="text-white text-[11px] font-black uppercase tracking-[0.4em] italic">
+      <h3 className="text-white text-[11px] font-black uppercase tracking-[0.4em] italic neon-text-pink">
         {title}
       </h3>
       <div className="flex gap-1.5">
@@ -135,7 +143,7 @@ const DropdownPanel = ({
         title.toLowerCase().includes("powiadomień") ? "/notifications" :
         title.toLowerCase().includes("zarządzaj kontem") || title.toLowerCase().includes("ustawienia") ? "/settings" : "/settings"
       }>
-        <button className="text-[10px] font-black text-white/60 uppercase tracking-[0.3em] hover:text-hexxxo-pink transition-all hover:scale-105 active:scale-95">
+        <button className="premium-button text-[10px] w-full">
           CENTRUM_DOWODZENIA_HEXXXO
         </button>
       </Link>
@@ -319,7 +327,7 @@ export default function DashboardLayout({
   }, []);
 
   return (
-    <main className="min-h-screen bg-background selection:bg-rose-500 selection:text-white font-sans relative">
+    <main className="min-h-screen bg-background selection:bg-rose-500 selection:text-white font-sans relative overflow-x-hidden">
       <div className="grain-overlay opacity-[0.05]" />
 
       {/* Global Toast Notification */}
@@ -373,7 +381,7 @@ export default function DashboardLayout({
               className="fixed top-0 left-0 bottom-0 w-80 bg-background/95 backdrop-blur-3xl z-201 lg:hidden border-r border-white/10 p-8 flex flex-col"
             >
               <div className="flex justify-between items-center mb-10">
-                <Image src="/logo-removebg-preview.png" alt="Logo" width={120} height={40} unoptimized />
+                <Image src="/logo-removebg-preview.png" alt="Logo" width={220} height={75} unoptimized />
                 <button onClick={() => setIsMobileMenuOpen(false)} className="p-2 text-white/40 hover:text-white">
                   <X className="w-6 h-6" />
                 </button>
@@ -405,40 +413,50 @@ export default function DashboardLayout({
 
       {/* Floating Menu Elements - Desktop */}
       <div className="hidden lg:block">
-        {/* Logo - Floating Element */}
-        <div className="fixed left-6 top-6 z-50 cursor-pointer group">
+        {/* Logo - Direct placement without container */}
+        <div className="fixed left-6 top-0 z-50 cursor-pointer group">
           <motion.div
             onClick={() => router.push("/")}
-            whileHover={{ scale: 1.05 }}
+            whileHover={{ scale: 1.05, rotate: -1 }}
             whileTap={{ scale: 0.95 }}
-            className="neon-glass w-[200px] h-[150px] flex items-center justify-center rounded-3xl overflow-hidden border-none"
+            className="relative"
           >
-            <span className="shine" />
-            <span className="glow" />
-            <div className="inner relative z-10 w-full h-full flex items-center justify-center">
-              <Image
-                src="/logo-removebg-preview.png"
-                alt="HEXXXO"
-                width={180}
-                height={135}
-                className="object-contain relative z-10"
-                style={{ filter: "drop-shadow(0 0 30px rgba(188,19,254,0.3)) drop-shadow(0 0 40px rgba(34,197,94,0.2))" }}
-                priority
-                unoptimized
-              />
-            </div>
+            <Image
+              src="/logo-removebg-preview.png"
+              alt="HEXXXO"
+              width={340}
+              height={255}
+              className="object-contain relative z-10 transition-all duration-700 group-hover:drop-shadow-[0_0_70px_rgba(157,0,255,1)]"
+              style={{ filter: "drop-shadow(0 0 50px rgba(188,19,254,0.7)) drop-shadow(0 0 80px rgba(34,197,94,0.5))" }}
+              priority
+              unoptimized
+            />
+            {/* Ambient glow behind logo */}
+            <div className="absolute inset-0 bg-hexxxo-purple/40 blur-[100px] rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-1000" />
           </motion.div>
         </div>
 
         {/* Menu Items - Floating Elements */}
-        <div className="fixed left-6 top-[200px] z-50 space-y-3">
+        <div className="fixed left-20 top-[340px] z-50 space-y-4">
+          {/* Logo as Dynamic Shadow/Glow Source for Menu */}
+          <div className="absolute -top-[350px] left-0 w-[400px] h-[1200px] bg-linear-to-b from-hexxxo-purple/30 via-hexxxo-pink/5 to-transparent pointer-events-none blur-[150px] -z-20 animate-ambient-breathe" />
+          
           {finalMenuGroups.flatMap((group) => group.items).map((item, index) => (
             <motion.div
               key={item.href}
-              initial={{ opacity: 0, x: -20 }}
+              initial={{ opacity: 0, x: -30 }}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: index * 0.05 }}
+              transition={{ 
+                delay: index * 0.08,
+                type: "spring",
+                stiffness: 100,
+                damping: 20
+              }}
+              className="relative group/nav-wrapper"
             >
+              {/* Individual Liquid Glow per Button */}
+              <div className={`absolute -inset-2 bg-gradient-to-r ${pathname === item.href ? 'from-hexxxo-pink/40 to-hexxxo-purple/40' : 'from-white/5 to-transparent'} blur-2xl opacity-0 group-hover/nav-wrapper:opacity-100 transition-opacity duration-700 -z-10`} />
+              
               <NavItem
                 {...item}
                 active={pathname === item.href}
@@ -489,189 +507,154 @@ export default function DashboardLayout({
       </div>
 
       {/* Main Content Area */}
-      <section className="flex flex-col min-h-screen bg-transparent relative z-20 lg:ml-[240px]">
-        {/* Header */}
+      <section className="flex flex-col min-h-screen bg-transparent relative z-20 lg:ml-[340px] max-w-full overflow-x-hidden pb-40 lg:pb-0">
+        {/* UNIFIED_ULTIMATE_HEADER */}
         <header
           ref={headerRef}
-          className="h-[90px] border-b border-white/10 flex items-center justify-between px-10 shrink-0 bg-background/99 backdrop-blur-3xl sticky top-0 z-100 shadow-[0_10px_60px_rgba(0,0,0,0.9)]"
+          className="h-[100px] flex items-center px-4 md:px-8 shrink-0 bg-background/20 backdrop-blur-3xl sticky top-0 z-100 w-full overflow-visible"
         >
-          <div className="flex items-center gap-10">
+          {/* UNIFIED_ULTIMATE_HEADER_BAR */}
+          <div className="flex items-center gap-4 md:gap-8 w-full p-2.5 rounded-[2.5rem] bg-white/2 border border-white/10 shadow-[0_20px_80px_rgba(0,0,0,0.8),inset_0_0_20px_rgba(255,255,255,0.02)] backdrop-blur-4xl relative group/header-bar hover:border-white/20 transition-all duration-700">
+            <div className="absolute inset-0 rounded-[inherit] shadow-[inset_0_0_40px_rgba(188,19,254,0.05),inset_0_0_60px_rgba(34,197,94,0.03)] pointer-events-none" />
+            
             <button
               onClick={() => setIsMobileMenuOpen(true)}
-              className="p-3 bg-white/5 border border-white/10 rounded-2xl text-white/40 hover:text-white transition-all lg:hidden"
+              className="p-3.5 bg-white/5 border border-white/10 rounded-2xl text-white/40 hover:text-white transition-all lg:hidden shrink-0 group/menu-btn active:scale-90"
             >
-              <Menu className="w-6 h-6" />
+              <Menu className="w-5 h-5 group-hover/menu-btn:scale-110 transition-transform" />
             </button>
-            <div className="hidden lg:block">
+            
+            <div className="hidden lg:block shrink-0">
               <BackendStatus />
             </div>
 
-            {/* NEW SEARCH BAR */}
-            <div className="relative group min-w-[350px]">
-              <Search className={`absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 transition-colors ${isSearching ? "text-hexxxo-pink animate-pulse" : "text-white/20 group-focus-within:text-hexxxo-pink"}`} />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                onBlur={() => setTimeout(() => setShowSearchResults(false), 200)}
-                onFocus={() => searchQuery.length >= 2 && setShowSearchResults(true)}
-                placeholder="Szukaj modelki, usługi, ogłoszenia..."
-                className="neon-input w-full py-3.5 pl-12 pr-4 text-[13px] text-white placeholder:text-white/30 focus:outline-none transition-all font-mono tracking-tight"
+            {/* SEARCH_HUB_INTEGRATED */}
+            <div className="flex-1 min-w-0 max-w-[500px] lg:min-w-[350px] relative group/search-integrated">
+              <div 
+                className="absolute inset-x-4 -bottom-2 h-8 opacity-0 group-focus-within/search-integrated:opacity-100 transition-opacity duration-700 pointer-events-none"
+                style={{ 
+                  background: 'rgba(57, 255, 20, 0.3)',
+                  filter: 'blur(30px)',
+                  borderRadius: '100%',
+                  zIndex: -1
+                }}
               />
+              <div className="relative flex items-center luxury-card p-0 overflow-hidden border-hexxxo-green/10 group-focus-within/search-integrated:border-hexxxo-green/40 transition-all duration-700 bg-black/40 group-hover/search-integrated:bg-black/60">
+                <Search className="absolute left-4 w-4 h-4 text-white/20 z-30 group-focus-within/search-integrated:text-hexxxo-green group-focus-within/search-integrated:drop-shadow-[0_0_8px_rgba(57,255,20,0.8)] transition-all" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onBlur={() => setTimeout(() => setShowSearchResults(false), 200)}
+                  onFocus={() => searchQuery.length >= 2 && setShowSearchResults(true)}
+                  placeholder="SZUKAJ_W_SYSTEMIE..."
+                  className="w-full py-3.5 pl-12 pr-6 text-[12px] text-white placeholder:text-white/15 transition-all font-mono tracking-[0.2em] relative z-10 bg-transparent focus:outline-none"
+                />
+              </div>
 
-              {/* SEARCH RESULTS DROPDOWN */}
+              {/* DROPDOWN_RESULTS */}
               <AnimatePresence>
                 {showSearchResults && (
                   <motion.div
-                    initial={{ opacity: 0, y: 10, scale: 0.98 }}
+                    initial={{ opacity: 0, y: 15, scale: 0.95 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 10, scale: 0.98 }}
-                    className="absolute top-[calc(100%+12px)] left-0 w-[450px] glass-card rounded-3xl border border-white/20 shadow-[0_30px_100px_rgba(0,0,0,0.8)] overflow-hidden z-200 bg-background/95 backdrop-blur-3xl"
+                    exit={{ opacity: 0, y: 15, scale: 0.95 }}
+                    className="absolute top-[calc(100%+12px)] left-0 w-full glass-card rounded-3xl border border-white/20 shadow-[0_40px_120px_rgba(0,0,0,0.9)] overflow-hidden z-2000 bg-background/98 backdrop-blur-4xl"
                   >
                     <div className="p-5 border-b border-white/10 bg-white/5 flex items-center justify-between">
-                      <span className="text-[10px] font-black text-white/30 uppercase tracking-[0.3em] italic">Wyniki Wyszukiwania</span>
-                      <div className="flex items-center gap-2">
+                      <span className="text-[9px] font-black text-white/30 uppercase tracking-[0.3em] italic">System_Results</span>
+                      <div className="flex items-center gap-2 text-[9px] font-mono text-white/20">
                         <div className={`w-1.5 h-1.5 rounded-full ${isSearching ? "bg-hexxxo-pink animate-ping" : "bg-white/10"}`} />
-                        <span className="text-[8px] font-mono text-white/20">{searchResults.length} POZYCJI</span>
+                        <span>{searchResults.length} NODES_FOUND</span>
                       </div>
                     </div>
-
                     <div className="max-h-[400px] overflow-y-auto custom-scrollbar p-2 space-y-1">
                       {searchResults.length > 0 ? (
                         searchResults.map((res) => (
                           <Link
                             key={`${res.type}-${res.id}`}
                             href={res.type === "PROFILE" ? `/erodate` : res.type === "AD" ? `/eskort` : `/showup`}
-                            className="flex items-center justify-between p-4 rounded-2xl hover:bg-white/10 transition-all group border border-transparent hover:border-white/10"
+                            className="flex items-center justify-between p-4 rounded-2xl hover:bg-white/10 transition-all group/res border border-transparent hover:border-white/10"
                             onClick={() => setShowSearchResults(false)}
                           >
                             <div className="flex items-center gap-4">
-                              <div className={`w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center border border-white/10 text-white/40 group-hover:text-hexxxo-cyan group-hover:bg-hexxxo-cyan/5 transition-all`}>
+                              <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center border border-white/10 text-white/40 group-hover/res:text-hexxxo-cyan group-hover/res:bg-hexxxo-cyan/5 transition-all">
                                 {res.type === "PROFILE" ? <User size={18} /> : res.type === "STREAM" ? <Play size={18} /> : <Megaphone size={18} />}
                               </div>
                               <div>
-                                <h4 className="text-[11px] font-black text-white uppercase italic group-hover:text-hexxxo-cyan transition-colors">{res.name}</h4>
-                                <div className="flex items-center gap-2 mt-0.5">
-                                  <span className="text-[8px] font-bold text-white/30 uppercase tracking-widest">{res.category}</span>
-                                  <span className="text-[8px] text-white/10">•</span>
-                                  <span className="text-[8px] font-mono text-hexxxo-cyan uppercase italic">{res.city || "Global"}</span>
-                                </div>
+                                <h4 className="text-[11px] font-black text-white uppercase italic group-hover/res:text-hexxxo-cyan transition-colors">{res.name}</h4>
+                                <p className="text-[8px] font-bold text-white/20 uppercase tracking-widest mt-0.5">{res.category}</p>
                               </div>
                             </div>
-                            <ChevronRight size={14} className="text-white/10 group-hover:text-white group-hover:translate-x-1 transition-all" />
+                            <ChevronRight size={14} className="text-white/10 group-hover/res:text-white" />
                           </Link>
                         ))
                       ) : (
-                        <div className="p-12 text-center">
-                          <p className="text-[10px] font-black text-white/20 uppercase tracking-[0.3em] italic">Brak wyników dla &quot;{searchQuery}&quot;</p>
-                        </div>
+                        <div className="p-12 text-center text-[10px] font-black text-white/15 uppercase tracking-widest">NO_DATA_MATCH</div>
                       )}
-                    </div>
-
-                    <div className="p-4 bg-white/2 border-t border-white/5 text-center">
-                      <button className="text-[8px] font-black text-hexxxo-pink/60 uppercase tracking-[0.4em] hover:text-hexxxo-pink transition-colors">ZAAWANSOWANE_FILTROWANIE_W_TOCU</button>
                     </div>
                   </motion.div>
                 )}
               </AnimatePresence>
             </div>
-          </div>
 
-          <div className="flex items-center gap-8 relative">
-            <div className="flex gap-4 items-center">
-              {/* Wiadomości */}
-              <div
-                onClick={() =>
-                  setActiveDropdown(
-                    activeDropdown === "messages" ? null : "messages",
-                  )
-                }
-                className={`relative group cursor-pointer p-2.5 rounded-2xl glass-card border-none transition-all duration-300 ${activeDropdown === "messages" ? "shadow-[0_0_20px_rgba(0,210,255,0.3)]" : ""}`}
-              >
-                <MessageCircle
-                  className={`w-5 h-5 transition-colors ${activeDropdown === "messages" ? "text-hexxxo-cyan" : "text-white/40 group-hover:text-hexxxo-cyan"}`}
-                />
-                <div className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-hexxxo-cyan text-[8px] font-black text-black ring-2 ring-[#111118] animate-pulse">
-                  3
-                </div>
-              </div>
-
-              {/* Powiadomienia */}
-              <div
-                onClick={() =>
-                  setActiveDropdown(
-                    activeDropdown === "notifications" ? null : "notifications",
-                  )
-                }
-                className={`relative group cursor-pointer p-2.5 rounded-2xl glass-card border-none transition-all duration-300 ${activeDropdown === "notifications" ? "shadow-[0_0_20px_rgba(255,45,117,0.3)]" : ""}`}
-              >
-                <Bell
-                  className={`w-5 h-5 transition-colors ${activeDropdown === "notifications" ? "text-hexxxo-pink" : "text-white/40 group-hover:text-hexxxo-pink"}`}
-                />
-                {notifications.length > 0 && (
-                  <div className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-rose-500 text-[8px] font-black text-white ring-2 ring-[#111118]">
-                    {notifications.length}
+            {/* ACTION_GROUP */}
+            <div className="flex items-center gap-3 md:gap-5 shrink-0 px-2">
+              {[
+                { id: "messages", icon: MessageCircle, color: "hexxxo-cyan", count: 3 },
+                { id: "notifications", icon: Bell, color: "hexxxo-pink", count: notifications.length },
+                { id: "settings", icon: Settings, color: "white", count: 0 },
+              ].map((btn) => {
+                const isActive = activeDropdown === btn.id;
+                const Icon = btn.icon;
+                return (
+                  <div
+                    key={btn.id}
+                    onClick={() => setActiveDropdown(isActive ? null : btn.id)}
+                    className={`relative p-3 rounded-2xl glass-card transition-all duration-500 cursor-pointer hover:scale-110 active:scale-90 border-none group/icon-btn ${
+                      isActive 
+                        ? `shadow-[0_0_30px_var(--color-${btn.color})] bg-white/10` 
+                        : "bg-white/3 hover:bg-white/8"
+                    }`}
+                  >
+                    <Icon className={`w-5 h-5 transition-all duration-500 ${isActive ? `text-${btn.color} drop-shadow-[0_0_8px_currentColor]` : "text-white/30 group-hover/icon-btn:text-white"}`} />
+                    {btn.count > 0 && (
+                      <div className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full text-[8px] font-black text-white ring-2 ring-black bg-rose-500 shadow-[0_0_10px_rgba(244,63,94,0.5)]">
+                        {btn.count}
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
-
-              {/* Ustawienia Aplikacji */}
-              <div
-                onClick={() =>
-                  setActiveDropdown(
-                    activeDropdown === "settings" ? null : "settings",
-                  )
-                }
-                className={`relative group cursor-pointer p-2.5 rounded-2xl glass-card border-none transition-all duration-300 ${activeDropdown === "settings" ? "shadow-[0_0_20px_rgba(255,255,255,0.2)]" : ""}`}
-              >
-                <Settings
-                  className={`w-5 h-5 transition-all duration-500 ${activeDropdown === "settings" ? "text-white rotate-90" : "text-white/40 group-hover:text-white group-hover:rotate-90"}`}
-                />
-              </div>
+                );
+              })}
             </div>
 
+            {/* PROFILE_HUB */}
             <div
-              onClick={() =>
-                setActiveDropdown(
-                  activeDropdown === "profile" ? null : "profile",
-                )
-              }
-              className="flex items-center gap-4 pl-8 border-l border-white/10 group cursor-pointer"
+              onClick={() => setActiveDropdown(activeDropdown === "profile" ? null : "profile")}
+              className="flex items-center gap-3 md:gap-5 pl-4 md:pl-6 border-l border-white/10 group/profile-btn cursor-pointer shrink-0"
             >
-              <div className="text-right">
-                <div className="flex items-center justify-end gap-2 mb-1">
-                  <h4
-                    className={`text-[12px] font-black uppercase italic leading-none transition-colors ${activeDropdown === "profile" ? "text-hexxxo-pink" : "text-white group-hover:text-hexxxo-pink"}`}
-                  >
-                    {profile ? profile.username || profile.full_name : authUser ? authUser.email?.split("@")[0] : "ŁADOWANIE..."}
-                  </h4>
-                  <User
-                    className={`w-3 h-3 transition-colors ${activeDropdown === "profile" ? "text-hexxxo-pink" : "text-white/20 group-hover:text-hexxxo-pink"}`}
-                  />
-                </div>
+              <div className="text-right hidden sm:block">
+                <h4 className={`text-[12px] font-black uppercase italic tracking-tighter leading-none transition-all duration-500 ${activeDropdown === "profile" ? "text-hexxxo-pink drop-shadow-[0_0_8px_rgba(255,45,117,0.5)]" : "text-white group-hover/profile-btn:text-hexxxo-pink"}`}>
+                  {profile ? profile.username : authUser?.email?.split("@")[0] || "USER"}
+                </h4>
+                <p className="text-[7px] font-mono text-white/15 uppercase tracking-widest mt-1">ACCESS: VIP</p>
               </div>
               <div
-                className={`w-12 h-12 rounded-2xl overflow-hidden border-2 transition-all relative bg-[#0a0a0f]/80 ${activeDropdown === "profile" ? "border-hexxxo-pink/60" : "border-white/15 group-hover:border-hexxxo-pink/50"}`}
+                className={`w-12 h-12 rounded-2xl overflow-hidden border-2 transition-all duration-500 relative bg-black/60 shadow-[0_0_20px_rgba(0,0,0,0.4)] ${activeDropdown === "profile" ? "border-hexxxo-pink scale-110" : "border-hexxxo-green/20 group-hover/profile-btn:border-hexxxo-pink/50"}`}
               >
                 <Image
-                  src={
-                    profile?.avatar_url ||
-                    `https://ui-avatars.com/api/?name=${authUser?.email}&background=ff2d75&color=fff`
-                  }
-                  className="object-cover group-hover:scale-110 transition-transform duration-500"
+                  src={profile?.avatar_url || `https://ui-avatars.com/api/?name=${authUser?.email}&background=ff2d75&color=fff`}
+                  className="object-cover group-hover/profile-btn:scale-110 transition-transform duration-700"
                   alt="avatar"
                   fill
                 />
-                <div
-                  className={`absolute inset-0 bg-hexxxo-pink/20 transition-opacity flex items-center justify-center ${activeDropdown === "profile" ? "opacity-100" : "opacity-0 group-hover:opacity-100"}`}
-                >
-                  <Settings className="w-5 h-5 text-white animate-spin-slow" />
-                </div>
               </div>
             </div>
+          </div>
+        </header>
 
-            {/* DROPDOWNS PANELS */}
-            <AnimatePresence>
+        {/* DROPDOWNS PANELS */}
+        <AnimatePresence>
               {activeDropdown === "messages" && (
                 <DropdownPanel title="Twoje Wiadomości">
                   <div className="p-2 space-y-1">
@@ -907,8 +890,7 @@ export default function DashboardLayout({
                 </DropdownPanel>
               )}
             </AnimatePresence>
-          </div>
-        </header>
+
 
         <div className="grow w-full pb-32 lg:pb-0">{children}</div>
 

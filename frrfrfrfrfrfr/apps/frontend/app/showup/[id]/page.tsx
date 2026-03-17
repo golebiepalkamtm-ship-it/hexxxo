@@ -3,7 +3,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { 
-  Play, 
   Settings, 
   Volume2, 
   Maximize, 
@@ -19,13 +18,16 @@ import {
   Lock,
   Star
 } from "lucide-react";
-import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { useRouter, useParams } from "next/navigation";
 import DashboardLayout from "@/components/DashboardLayout";
 import { streamingService } from "@/lib/api";
+import { useAuth } from "@/context/AuthContext";
+import StreamPlayer from "@/components/StreamPlayer";
 
 export default function StreamPlayerPage() {
   const router = useRouter();
+  const { id } = useParams();
+  const { user, refreshWallet } = useAuth();
   const [isChatOpen, setIsChatOpen] = useState(true);
   const [messages, setMessages] = useState([
     { id: 1, user: "Krzysztof", text: "Ślicznie wyglądasz! 😍", type: "chat", gold: false },
@@ -53,15 +55,34 @@ export default function StreamPlayerPage() {
   };
 
   const handleEnterPrivate = async () => {
+    if (!user) return alert("ZALOGUJ SIĘ, ABY WEJŚĆ DO PRYWATNEGO SHOW.");
     try {
-      // In a real app, streamInfo.host would be an ID or we'd get it from params
-      const res = await streamingService.createPrivateShow("model_123", 50); 
+      const res = await streamingService.createPrivateShow(id as string, 50); 
       if (res.success) {
         router.push(`/darkroom/${res.roomId}`);
       }
     } catch (err) {
+      const error = err as { message?: string };
+      console.error(error);
+      alert("BŁĄD: " + (error.message || "NIE MASZ WYSTARCZAJĄCYCH ŚRODKÓW LUB MODELKA JEST ZAJĘTA."));
+    }
+  };
+
+  const handleTip = async (amount: number, message: string) => {
+    if (!user) return alert("ZALOGUJ SIĘ, ABY WYSŁAĆ TIP.");
+    try {
+      // In a real scenario, we'd call a tip endpoint
+      // For now, let's simulate with recharge check or just message
+      setMessages(prev => [...prev, {
+        id: Date.now(),
+        user: "TY",
+        text: `WYSŁAŁ ${amount} ŻETONÓW: ${message}`,
+        type: "gift",
+        gold: true
+      }]);
+      await refreshWallet();
+    } catch (err) {
       console.error(err);
-      alert("BŁĄD: NIE MASZ WYSTARCZAJĄCYCH ŚRODKÓW LUB MODELKA JEST ZAJĘTA.");
     }
   };
 
@@ -90,14 +111,14 @@ export default function StreamPlayerPage() {
               </button>
               <div>
                 <div className="flex items-center gap-3">
-                  <h1 className="text-2xl font-black italic text-white uppercase tracking-tighter shadow-2xl">
+                  <h1 className="text-3xl font-black italic text-white uppercase tracking-tighter shadow-2xl neon-text-pink">
                     {streamInfo.host}
                   </h1>
                   <span className="px-3 py-1 bg-hexxxo-pink rounded-lg text-[8px] font-black uppercase tracking-widest text-white shadow-pink-glow">
-                    LIVE
+                    LIVE_VIBE
                   </span>
                 </div>
-                <p className="text-white/40 text-[10px] font-black uppercase tracking-widest mt-1">
+                <p className="text-white/40 text-[10px] font-black uppercase tracking-widest mt-1 italic">
                   {streamInfo.title}
                 </p>
               </div>
@@ -110,7 +131,7 @@ export default function StreamPlayerPage() {
               </div>
               <button 
                 onClick={handleEnterPrivate}
-                className="px-8 py-3 rounded-2xl bg-hexxxo-pink text-white font-black uppercase italic text-xs tracking-widest shadow-pink-glow hover:scale-105 transition-all"
+                className="premium-button text-xs"
               >
                 WEJDŹ DO PRYWATNEGO
               </button>
@@ -119,46 +140,35 @@ export default function StreamPlayerPage() {
 
           {/* Video Container */}
           <div className="grow relative bg-[#0a0a0f] overflow-hidden flex items-center justify-center">
-            {/* Fake Video Content using Image/Overlay */}
-            <div className="absolute inset-0 z-0">
-               <Image 
-                src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=1500" 
-                alt="Stream" 
-                fill 
-                className="object-cover opacity-80"
-              />
-              <div className="absolute inset-0 bg-linear-to-t from-black via-transparent to-black/40" />
-            </div>
-
-            {/* Centered Play Button (if paused) */}
-            <div className="relative z-10 w-24 h-24 rounded-full bg-white/10 backdrop-blur-3xl border border-white/20 flex items-center justify-center text-white cursor-pointer hover:scale-110 transition-transform">
-              <Play className="w-10 h-10 ml-2 fill-current" />
-            </div>
+             <StreamPlayer 
+                streamId={id as string} 
+                streamUrl="https://www.w3schools.com/html/mov_bbb.mp4" 
+                onTip={handleTip}
+             />
 
             {/* Goal Tracker (Floating Overlay) */}
-            <div className="absolute bottom-32 left-10 z-20 w-80 glass-card rounded-4xl p-6 border-white/10 space-y-4 shadow-3xl">
+            <div className="absolute bottom-32 left-10 z-20 w-80 luxury-card p-6 border-white/10 space-y-4">
               <div className="flex justify-between items-center">
-                <span className="text-[10px] font-black uppercase tracking-widest text-white/40">CEL_PROGRAMU: {streamInfo.goal.label}</span>
+                <span className="text-[10px] font-black uppercase tracking-widest text-white/40 italic">CEL_PROGRAMU: <span className="text-white">{streamInfo.goal.label}</span></span>
                 <span className="text-xs font-black italic text-hexxxo-pink">{((streamInfo.goal.current / streamInfo.goal.target) * 100).toFixed(0)}%</span>
               </div>
-              <div className="h-2 w-full bg-white/5 rounded-full overflow-hidden">
+              <div className="h-2.5 w-full bg-white/5 rounded-full overflow-hidden p-px border border-white/5">
                 <motion.div 
                    initial={{ width: 0 }}
                    animate={{ width: `${(streamInfo.goal.current / streamInfo.goal.target) * 100}%` }}
-                   className="h-full bg-linear-to-r from-hexxxo-purple to-hexxxo-pink shadow-pink-glow"
+                   className="h-full bg-linear-to-r from-hexxxo-purple to-hexxxo-pink shadow-pink-glow rounded-full"
                 />
               </div>
               <div className="flex justify-between text-[9px] font-black uppercase tracking-widest text-white/20">
-                <span>{streamInfo.goal.current} Ż</span>
+                <span className="text-hexxxo-cyan">{streamInfo.goal.current} Ż</span>
                 <span>CEL: {streamInfo.goal.target} Ż</span>
               </div>
             </div>
           </div>
 
-          {/* Custom Controls */}
+          {/* Custom Controls Sidebar (Hidden or integrated in StreamPlayer usually, but keeping layout) */}
           <div className="h-24 px-10 border-t border-white/5 flex items-center justify-between bg-black/80 backdrop-blur-xl shrink-0 z-30">
             <div className="flex items-center gap-8">
-              <button className="text-white hover:text-hexxxo-pink transition-colors"><Play size={24} /></button>
               <div className="flex items-center gap-4">
                 <Volume2 size={24} className="text-white/40" />
                 <div className="w-32 h-1.5 bg-white/5 rounded-full overflow-hidden relative">

@@ -23,19 +23,27 @@ export interface User {
 }
 
 export interface Stream {
-  id: number;
-  name: string;
-  viewers: string;
-  isPrivate?: boolean;
-  img: string;
+  id: string;
+  title: string;
+  thumbnailUrl?: string;
+  currentViewers: number;
+  category?: string;
+  isPremium?: boolean;
+  streamerId?: string;
 }
 
 export interface Profile {
-  id: number;
+  id: string;
   name: string;
+  full_name?: string;
   age: number;
   city: string;
+  location?: string;
   img: string;
+  avatar_url?: string;
+  bio?: string;
+  interests?: string[];
+  photos?: string[];
 }
 
 export interface Ad {
@@ -45,6 +53,7 @@ export interface Ad {
   type: string;
   name: string;
   img: string;
+  age?: number;
 }
 
 export interface Wallet {
@@ -63,7 +72,7 @@ export interface Transaction {
 }
 
 export interface SwipeCard {
-  id: number;
+  id: string;
   name: string;
   img: string;
   distance: string;
@@ -197,7 +206,27 @@ export const authService = {
  */
 export const datingService = {
   getProfiles: () => apiFetch<Profile[]>("/dating/profiles"),
+  getProfileById: (id: string) => apiFetch<Profile>(`/dating/profile/${id}`),
   getSwipeCards: () => apiFetch<SwipeCard[]>("/dating/swipe-cards"),
+  like: (fromUserId: string, toUserId: string) =>
+    apiFetch<{ success: boolean; match: boolean }>("/dating/like", {
+      method: "POST",
+      data: { fromUserId, toUserId },
+    }),
+  dislike: (fromUserId: string, toUserId: string) =>
+    apiFetch<{ success: boolean }>("/dating/dislike", {
+      method: "POST",
+      data: { fromUserId, toUserId },
+    }),
+  superLike: (fromUserId: string, toUserId: string) =>
+    apiFetch<{ success: boolean }>("/dating/super-like", {
+      method: "POST",
+      data: { fromUserId, toUserId },
+    }),
+  getMatches: (userId: string) =>
+    apiFetch<Profile[]>(`/dating/matches/${userId}`),
+  getProfile: (userId: string) =>
+    apiFetch<Profile>(`/dating/profile/${userId}`),
 };
 
 /**
@@ -205,6 +234,8 @@ export const datingService = {
  */
 export const streamingService = {
   getStreams: () => apiFetch<Stream[]>("/stream/streams"),
+  getLiveStreams: () => apiFetch<Stream[]>("/stream/streams/live"),
+  getStreamById: (id: string) => apiFetch<Stream>(`/stream/stream/${id}`),
   createPrivateShow: (streamerId: string, pricePerMinute: number) =>
     apiFetch<{ success: boolean; roomId: string }>("/stream/private-show/create", {
       method: "POST",
@@ -215,13 +246,29 @@ export const streamingService = {
       method: "POST",
       data: { userId, roomId },
     }),
+  sendTip: (streamId: string, userId: string, amount: number, message: string) =>
+    apiFetch<{ success: boolean }>("/stream/stream/tip", {
+      method: "POST",
+      data: { streamId, userId, amount, message },
+    }),
 };
 
 /**
  * Serwis ogłoszeniowy (eskort)
  */
 export const classifiedsService = {
-  getAds: () => apiFetch<Ad[]>("/classifieds/ads"),
+  getAds: (category?: string, city?: string) => 
+    apiFetch<Ad[]>("/classifieds/ads", {
+      method: "GET",
+      data: { category, city },
+    }),
+  getAd: (adId: string) => apiFetch<Ad>(`/classifieds/ads/${adId}`),
+  createAd: (userId: string, data: Partial<Ad>) =>
+    apiFetch<{ success: boolean; ad: Ad }>("/classifieds/ads/create", {
+      method: "POST",
+      data: { userId, ...data },
+    }),
+  getCategories: () => apiFetch<Array<{ id: string; name: string; icon: string }>>("/classifieds/categories"),
 };
 
 /**
@@ -299,6 +346,33 @@ export const socialService = {
     apiFetch<{ success: boolean }>("/social/like", {
       method: "POST",
       data: { postId, userId: "me" },
+    }),
+  unlikePost: (postId: string) =>
+    apiFetch<{ success: boolean }>("/social/unlike", {
+      method: "POST",
+      data: { postId, userId: "me" },
+    }),
+  createPost: (content: string, mediaUrls: string[] = []) =>
+    apiFetch<{ success: boolean; post: SocialPost }>("/social/posts/create", {
+      method: "POST",
+      data: { userId: "me", content, mediaUrls },
+    }),
+  uploadMedia: (file: File, type: "photo" | "video" = "photo") => {
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("userId", "me");
+    formData.append("type", type);
+    return apiFetch<{ success: boolean; url: string; mediaId: string }>("/social/media/upload", {
+      method: "POST",
+      body: formData, // apiFetch handles body if provided
+    });
+  },
+  getComments: (postId: string) =>
+    apiFetch<Array<{ id: string; content: string; userName: string; timestamp: string }>>(`/social/comments/${postId}`),
+  createComment: (postId: string, content: string) =>
+    apiFetch<{ success: boolean }>("/social/comments/create", {
+      method: "POST",
+      data: { postId, userId: "me", content },
     }),
 };
 

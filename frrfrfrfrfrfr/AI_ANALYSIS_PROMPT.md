@@ -6,17 +6,17 @@ Przeanalizuj projekt platformy **HEXXXO HUB** - to kompleksowy system mikroserwi
 
 ### Architektura mikroserwisów (backend)
 
-- **api-gateway** (port 4000) - brama API z WAF, rate limiting, proxy do mikroserwisów
-- **auth-service** (port 4010) - autentykacja, zarządzanie użytkownikami
-- **billing-service** (port 4020) - system płatności, portfel, tokeny
-- **classifieds-service** (port 4030) - ogłoszenia (zbiornik/eskort)
-- **dating-service** (port 4040) - randki, swipe mechanizm
-- **messaging-service** (port 4050) - wiadomości, chat
-- **moderation-service** (port 4060) - moderacja treści AI
-- **notification-service** (port 4070) - powiadomienia real-time
-- **search-service** (port 4080) - wyszukiwarka
-- **social-service** (port 4090) - social feed
-- **streaming-service** (port 4100) - live streaming (WebRTC/RTMP)
+- **apigateway** (port 4000) - brama API z WAF, rate limiting, proxy do mikroserwisów
+- **authservice** (port 4010) - autentykacja, zarządzanie użytkownikami
+- **billingservice** (port 4020) - system płatności, portfel, tokeny
+- **classifiedsservice** (port 4030) - ogłoszenia (zbiornik/eskort)
+- **datingservice** (port 4040) - randki, swipe mechanizm
+- **messagingservice** (port 4050) - wiadomości, chat
+- **moderationservice** (port 4060) - moderacja treści AI
+- **notificationservice** (port 4070) - powiadomienia real-time
+- **searchservice** (port 4080) - wyszukiwarka
+- **socialservice** (port 4090) - social feed
+- **streamingservice** (port 4100) - live streaming (WebRTC/RTMP)
 
 ### Frontend
 

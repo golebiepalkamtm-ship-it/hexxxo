@@ -148,6 +148,102 @@ app.post("/api/like", async (req, res) => {
   }
 });
 
+app.post("/api/dislike", async (req, res) => {
+  const { fromUserId, toUserId } = req.body;
+  try {
+    const { error } = await supabase
+      .from("user_dislikes")
+      .insert({ user_id: fromUserId, disliked_user_id: toUserId });
+
+    if (error && error.code !== "23505") throw error;
+    res.json({ success: true });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.post("/api/super-like", async (req, res) => {
+  const { fromUserId, toUserId } = req.body;
+  try {
+    const { error: followError } = await supabase
+      .from("user_follow")
+      .insert({ follower_id: fromUserId, following_id: toUserId });
+
+    if (followError) throw followError;
+
+    const { error: superLikeError } = await supabase
+      .from("super_likes")
+      .insert({ from_user_id: fromUserId, to_user_id: toUserId });
+
+    if (superLikeError && superLikeError.code !== "23505") throw superLikeError;
+
+    res.json({ success: true, message: "Super Like sent!" });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get("/api/matches/:userId", async (req, res) => {
+  const { userId } = req.params;
+  try {
+    const { data: following } = await supabase
+      .from("user_follow")
+      .select("following_id")
+      .eq("follower_id", userId);
+
+    const followingIds = (following || []).map(f => f.following_id);
+
+    if (followingIds.length === 0) {
+      return res.json([]);
+    }
+
+    const { data: mutualFollows } = await supabase
+      .from("user_follow")
+      .select("follower_id")
+      .in("follower_id", followingIds)
+      .eq("following_id", userId);
+
+    const matchIds = (mutualFollows || []).map(m => m.follower_id);
+
+    if (matchIds.length === 0) {
+      return res.json([]);
+    }
+
+    const { data: matches } = await supabase
+      .from("profiles")
+      .select("id, username, avatar_url, profile_photo, bio, location")
+      .in("id", matchIds);
+
+    res.json(matches || []);
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get("/api/profile/:userId", async (req, res) => {
+  const { userId } = req.params;
+  try {
+    const { data: profile, error } = await supabase
+      .from("profiles")
+      .select("*")
+      .eq("id", userId)
+      .single();
+
+    if (error) throw error;
+
+    const { data: media } = await supabase
+      .from("user_media")
+      .select("*")
+      .eq("user_id", userId)
+      .eq("visibility", "public")
+      .order("created_at", { ascending: false });
+
+    res.json({ ...profile, media: media || [] });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
 app.get("/health", (req, res) => {
   res.json({ status: "UP", service: "DATING_SERVICE" });
 });

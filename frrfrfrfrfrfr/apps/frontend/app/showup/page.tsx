@@ -19,20 +19,11 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import DashboardLayout from "@/components/DashboardLayout";
-import { StreamOverlay } from "@/components/StreamOverlay";
-import { createClient } from "@/lib/supabase/client";
+import StreamPlayer from "@/components/StreamPlayer";
 import { motion, AnimatePresence } from "framer-motion";
 
-interface Stream {
-  id: number;
-  name: string;
-  viewers: string;
-  category: string;
-  avatar: string;
-  thumb: string;
-  video: string;
-  isPremium?: boolean;
-}
+import { streamingService, type Stream } from "@/lib/api";
+import { useAuth } from "@/context/AuthContext";
 
 const CATEGORIES = [
   { id: "all", label: "Wszystkie Live", icon: Globe },
@@ -42,34 +33,31 @@ const CATEGORIES = [
   { id: "dance", label: "Private Dance", icon: Activity },
 ];
 
-const mockStreams: Stream[] = [
-  { id: 1, name: "Modelka Kaala", viewers: "1.2k", category: "TOP_STREAMER", avatar: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&q=80&w=400", thumb: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&q=80&w=800", video: "https://assets.mixkit.co/videos/preview/mixkit-girl-in-neon-lights-listening-to-music-with-headphones-34321-large.mp4", isPremium: true },
-  { id: 2, name: "Malwina_VIP", viewers: "850", category: "PREMIUM", avatar: "https://i.pravatar.cc/150?u=1", thumb: "https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&q=80&w=800", video: "https://assets.mixkit.co/videos/preview/mixkit-woman-dancing-in-a-nightclub-with-neon-lights-40333-large.mp4" },
-  { id: 3, name: "Elena_Sexy", viewers: "3.4k", category: "WORLDWIDE", avatar: "https://i.pravatar.cc/150?u=2", thumb: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&q=80&w=800", video: "https://assets.mixkit.co/videos/preview/mixkit-young-woman-with-blue-neon-lights-41270-large.mp4", isPremium: true },
-  { id: 4, name: "Natalia_Sweet", viewers: "420", category: "NEW", avatar: "https://i.pravatar.cc/150?u=3", thumb: "https://images.unsplash.com/photo-1529139513055-07f9127 suspension-0?auto=format&fit=crop&q=80&w=800", video: "https://assets.mixkit.co/videos/preview/mixkit-smiling-woman-under-pink-neon-lights-41271-large.mp4" },
-  { id: 5, name: "Sofia_Bikini", viewers: "1.1k", category: "POOL_PARTY", avatar: "https://i.pravatar.cc/150?u=4", thumb: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=800", video: "https://assets.mixkit.co/videos/preview/mixkit-stunning-woman-in-the-pool-at-night-40507-large.mp4" },
-  { id: 6, name: "Bella_Dance", viewers: "920", category: "DANCE", avatar: "https://i.pravatar.cc/150?u=5", thumb: "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&q=80&w=800", video: "https://assets.mixkit.co/videos/preview/mixkit-sensual-woman-dancing-under-neon-lights-41269-large.mp4" },
-];
-
 export default function ShowUpPage() {
+  const { user } = useAuth();
+  const [streams, setStreams] = useState<Stream[]>([]);
   const [activeStream, setActiveStream] = useState<Stream | null>(null);
-  const [hoveredId, setHoveredId] = useState<number | null>(null);
   const [activeCat, setActiveCat] = useState("all");
-  const [isLoggedIn, setIsLoggedIn] = useState<boolean | null>(null);
+  const [loading, setLoading] = useState(true);
   const [showAuthOverlay, setShowAuthOverlay] = useState(false);
   const [timeLeft, setTimeLeft] = useState(300);
-  const supabase = createClient();
 
   useEffect(() => {
-    const checkUser = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      setIsLoggedIn(!!session);
+    const fetchStreams = async () => {
+      try {
+        const data = await streamingService.getLiveStreams();
+        setStreams(data || []);
+      } catch (err) {
+        console.error("Failed to fetch streams", err);
+      } finally {
+        setLoading(false);
+      }
     };
-    checkUser();
-  }, [supabase.auth]);
+    fetchStreams();
+  }, []);
 
   useEffect(() => {
-    if (isLoggedIn === false && activeStream) {
+    if (!user && activeStream) {
       const timer = setInterval(() => {
         setTimeLeft((prev) => {
           if (prev <= 1) {
@@ -82,7 +70,16 @@ export default function ShowUpPage() {
       }, 1000);
       return () => clearInterval(timer);
     }
-  }, [isLoggedIn, activeStream]);
+  }, [user, activeStream]);
+
+  if (loading) return (
+    <DashboardLayout>
+      <div className="flex flex-col items-center justify-center min-h-screen bg-[#050508]">
+        <div className="w-20 h-20 border-4 border-hexxxo-purple border-t-transparent rounded-full animate-spin" />
+        <p className="mt-8 text-white/40 font-black uppercase tracking-[0.4em]">Inicjalizacja_Hexxxo_Infinite_Live...</p>
+      </div>
+    </DashboardLayout>
+  );
 
   return (
     <DashboardLayout>
@@ -127,56 +124,56 @@ export default function ShowUpPage() {
               </header>
 
               {/* Hero Stream (Featured) */}
-              <section className="neon-glass relative h-[500px] rounded-[4rem] overflow-hidden group cursor-pointer border-none shadow-[0_30px_100px_rgba(0,0,0,0.8)]">
-                <span className="shine" />
-                <span className="shine shine-bottom" />
-                <span className="glow" />
-                <span className="glow-bottom" />
-                <div className="inner relative z-10 w-full h-full">
-                  <Image 
-                    src={mockStreams[0].thumb} 
-                    alt="Featured" 
-                    fill 
-                    className="object-cover group-hover:scale-105 transition-transform duration-[10s]" 
-                  />
-                  <div className="absolute inset-0 bg-linear-to-r from-black via-black/40 to-transparent p-16 flex flex-col justify-center max-w-2xl">
-                    <div className="flex items-center gap-3 mb-6">
-                      <span className="bg-red-600 px-4 py-1.5 rounded-full text-[9px] font-black text-white uppercase tracking-widest flex items-center gap-2">
-                         <div className="w-1.5 h-1.5 bg-white rounded-full animate-pulse" /> TOP SELECTION
-                      </span>
-                      {mockStreams[0].isPremium && (
-                        <span className="bg-amber-500/80 backdrop-blur-md px-4 py-1.5 rounded-full text-[9px] font-black text-black uppercase tracking-widest flex items-center gap-2">
-                           <Star className="w-3.5 h-3.5 fill-current" /> EXCLUSIVE
+              {streams.length > 0 && (
+                <section className="neon-glass relative h-[500px] rounded-[4rem] overflow-hidden group cursor-pointer border-none shadow-[0_30px_100px_rgba(0,0,0,0.8)]">
+                  <span className="shine" />
+                  <span className="shine shine-bottom" />
+                  <span className="glow" />
+                  <span className="glow-bottom" />
+                  <div className="inner relative z-10 w-full h-full">
+                    <Image 
+                      src={streams[0].thumbnailUrl || "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&q=80&w=800"} 
+                      alt="Featured" 
+                      fill 
+                      className="object-cover group-hover:scale-105 transition-transform duration-[10s]" 
+                    />
+                    <div className="absolute inset-0 bg-linear-to-r from-black via-black/40 to-transparent p-16 flex flex-col justify-center max-w-2xl">
+                      <div className="flex items-center gap-3 mb-6">
+                        <span className="bg-red-600 px-4 py-1.5 rounded-full text-[9px] font-black text-white uppercase tracking-widest flex items-center gap-2">
+                           <div className="w-1.5 h-1.5 bg-white rounded-full animate-pulse" /> TOP SELECTION
                         </span>
-                      )}
-                    </div>
-                    <h2 className="text-7xl font-black text-white italic tracking-tighter uppercase mb-6 group-hover:text-hexxxo-purple transition-colors">
-                      {mockStreams[0].name}
-                    </h2>
-                    <p className="text-white/60 text-sm font-medium leading-relaxed mb-10 tracking-wide">
-                      Odkryj najbardziej ekskluzywną transmisję wieczoru. Dołącz do ponad {mockStreams[0].viewers} widzów i wejdź w interakcję z naszą topową modelką.
-                    </p>
-                    <div className="flex gap-4">
-                      <button 
-                        onClick={() => setActiveStream(mockStreams[0])}
-                        className="bg-white text-black px-12 py-5 rounded-2xl font-black text-[11px] uppercase tracking-widest flex items-center gap-3 hover:bg-hexxxo-purple hover:text-white transition-all transform hover:scale-105"
-                      >
-                        <Play className="w-5 h-5 fill-current" /> OGLĄDAJ WIELKI SHOW
-                      </button>
+                        {streams[0].isPremium && (
+                          <span className="bg-amber-500/80 backdrop-blur-md px-4 py-1.5 rounded-full text-[9px] font-black text-black uppercase tracking-widest flex items-center gap-2">
+                             <Star className="w-3.5 h-3.5 fill-current" /> EXCLUSIVE
+                          </span>
+                        )}
+                      </div>
+                      <h2 className="text-7xl font-black text-white italic tracking-tighter uppercase mb-6 group-hover:text-hexxxo-purple transition-colors">
+                        {streams[0].title}
+                      </h2>
+                      <p className="text-white/60 text-sm font-medium leading-relaxed mb-10 tracking-wide">
+                        Odkryj najbardziej ekskluzywną transmisję wieczoru. Dołącz do ponad {streams[0].currentViewers} widzów i wejdź w interakcję z naszą topową modelką.
+                      </p>
+                      <div className="flex gap-4">
+                        <button 
+                          onClick={() => setActiveStream(streams[0])}
+                          className="bg-white text-black px-12 py-5 rounded-2xl font-black text-[11px] uppercase tracking-widest flex items-center gap-3 hover:bg-hexxxo-purple hover:text-white transition-all transform hover:scale-105"
+                        >
+                          <Play className="w-5 h-5 fill-current" /> OGLĄDAJ WIELKI SHOW
+                        </button>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </section>
+                </section>
+              )}
 
               {/* Streams Grid */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
-                {mockStreams.slice(1).map((stream) => (
+                {streams.slice(1).map((stream) => (
                   <motion.div 
                     key={stream.id}
                     whileHover={{ scale: 1.02, y: -10 }}
                     onClick={() => setActiveStream(stream)}
-                    onMouseEnter={() => setHoveredId(stream.id)}
-                    onMouseLeave={() => setHoveredId(null)}
                     className="group relative aspect-video rounded-[3rem] overflow-hidden neon-glass cursor-pointer border-none"
                   >
                     <span className="shine" />
@@ -184,17 +181,9 @@ export default function ShowUpPage() {
                     <span className="glow" />
                     <span className="glow-bottom" />
                     <div className="inner relative z-10 w-full h-full">
-                      <AnimatePresence mode="wait">
-                        {hoveredId === stream.id ? (
-                          <motion.div key="vid" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0">
-                            <video src={stream.video} autoPlay loop muted playsInline className="w-full h-full object-cover" />
-                          </motion.div>
-                        ) : (
-                          <motion.div key="img" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0">
-                            <Image src={stream.thumb} alt={stream.name} fill className="object-cover grayscale-[0.2] group-hover:grayscale-0 transition-all duration-700" />
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
+                      <div className="absolute inset-0">
+                        <Image src={stream.thumbnailUrl || "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&q=80&w=800"} alt={stream.title} fill className="object-cover grayscale-[0.2] group-hover:grayscale-0 transition-all duration-700" />
+                      </div>
                       
                       <div className="absolute inset-0 bg-linear-to-t from-black via-black/10 to-transparent p-8 flex flex-col justify-between">
                         <div className="flex justify-between items-start">
@@ -204,13 +193,13 @@ export default function ShowUpPage() {
                           </div>
                           <div className="bg-black/60 backdrop-blur-md px-4 py-1.5 rounded-full flex items-center gap-2 border border-white/10">
                             <Users className="w-3.5 h-3.5 text-cyan-400" />
-                            <span className="text-[9px] font-black text-white uppercase tracking-widest">{stream.viewers}</span>
+                            <span className="text-[9px] font-black text-white uppercase tracking-widest">{stream.currentViewers}</span>
                           </div>
                         </div>
                         
                         <div className="transform translate-y-4 group-hover:translate-y-0 transition-all duration-500">
                           <span className="text-[9px] font-black text-hexxxo-purple uppercase tracking-[0.3em] mb-2 block">{stream.category}</span>
-                          <h3 className="text-3xl font-black text-white italic uppercase tracking-tighter mb-4">{stream.name}</h3>
+                          <h3 className="text-3xl font-black text-white italic uppercase tracking-tighter mb-4">{stream.title}</h3>
                           <div className="flex items-center gap-4 opacity-0 group-hover:opacity-100 transition-all duration-700">
                             <div className="p-3 bg-white text-black rounded-xl">
                               <Play className="w-4 h-4 fill-current" />
@@ -255,14 +244,14 @@ export default function ShowUpPage() {
                   </button>
                   <div className="flex items-center gap-5">
                     <div className="relative w-14 h-14 rounded-2xl overflow-hidden border-2 border-hexxxo-purple">
-                      <Image src={activeStream.avatar} alt={activeStream.name} fill className="object-cover" />
+                      <Image src={activeStream.thumbnailUrl || "https://i.pravatar.cc/150"} alt={activeStream.title} fill className="object-cover" />
                     </div>
                     <div>
                       <h2 className="text-2xl font-black text-white italic uppercase tracking-tighter flex items-center gap-3">
-                        {activeStream.name} <div className="w-2 h-2 rounded-full bg-red-600 animate-pulse" />
+                        {activeStream.title} <div className="w-2 h-2 rounded-full bg-red-600 animate-pulse" />
                       </h2>
                       <div className="flex items-center gap-4 text-[10px] font-mono tracking-widest uppercase text-white/30">
-                        <span className="flex items-center gap-2"><Users className="w-4 h-4 text-hexxxo-cyan" /> {activeStream.viewers}</span>
+                        <span className="flex items-center gap-2"><Users className="w-4 h-4 text-hexxxo-cyan" /> {activeStream.currentViewers}</span>
                         <span className="flex items-center gap-2"><Heart className="w-4 h-4 text-hexxxo-pink" /> 12.4k FOLLOW</span>
                       </div>
                     </div>
@@ -277,7 +266,7 @@ export default function ShowUpPage() {
               <div className="grow grid grid-cols-12 gap-8 overflow-hidden">
                 <main className="col-span-12 lg:col-span-9 flex flex-col gap-6">
                   <div className="relative grow glass-card rounded-[3rem] overflow-hidden group border-none">
-                    <StreamOverlay />
+                    <StreamPlayer streamId={activeStream.id} streamUrl={activeStream.thumbnailUrl} />
                     {showAuthOverlay && (
                       <div className="absolute inset-0 z-50 flex flex-col items-center justify-center backdrop-blur-3xl bg-black/80">
                          <div className="p-16 text-center space-y-10 max-w-xl">

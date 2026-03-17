@@ -71,6 +71,15 @@ const run = async () => {
         if (topic === "billing.tip") {
            notification.title = "Otrzymano napiwek!";
            notification.message = `Twoje saldo wzrosło o ${payload.amount} tokenów.`;
+        } else if (topic === "dating.match") {
+           notification.title = "Nowe dopasowanie! ❤️";
+           notification.message = `Masz nową parę z ${payload.partnerName || "kimś wyjątkowym"}!`;
+        } else if (topic === "messaging.message_sent") {
+           notification.title = "Nowa wiadomość 💬";
+           notification.message = `${payload.senderName || "Użytkownik"} wysłał Ci wiadomość.`;
+        } else if (topic === "streaming.live_started") {
+           notification.title = "Live rozpoczął się! 🎥";
+           notification.message = `${payload.modelName || "Modelka"} nadaje teraz na żywo!`;
         }
 
         if (targetUserId) {

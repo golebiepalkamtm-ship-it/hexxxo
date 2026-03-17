@@ -1,39 +1,17 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Bell, Flame, Coins } from "lucide-react";
 
-interface Notification {
-  id: string;
-  title: string;
-  message: string;
-  type: string;
-  timestamp: string;
-}
+
+
+import { useAuth } from "@/context/AuthContext";
+import { useNotifications } from "@/hooks/useNotifications";
 
 export const NotificationBell = () => {
+  const { user } = useAuth();
+  const { notifications, unreadCount, markAllAsRead } = useNotifications(user?.id);
   const [isOpen, setIsOpen] = useState(false);
-  const [notifications] = useState<Notification[]>([
-    {
-      id: "1",
-      title: "Nowy napiwek!",
-      message: "Otrzymano 500 tokenów od DiamentowyFan.",
-      type: "billing.tip",
-      timestamp: new Date().toISOString()
-    },
-    {
-      id: "2",
-      title: "Dopasowanie!",
-      message: "Anastazja polubiła Twój profil.",
-      type: "dating.match",
-      timestamp: new Date().toISOString()
-    }
-  ]);
-  const [unreadCount] = useState(notifications.length);
 
-  // Mock initial notifications - simplified to static state to avoid cascading renders
-  useEffect(() => {
-    // Future WebSocket connection logic here
-  }, []);
 
   return (
     <div className="relative">
@@ -61,7 +39,12 @@ export const NotificationBell = () => {
           >
             <div className="p-4 border-b border-white/5 flex justify-between items-center bg-white/5">
               <h3 className="text-sm font-bold text-white tracking-widest uppercase">Aktywność</h3>
-              <button className="text-[10px] text-pink-400 hover:text-pink-300">Wyczyść</button>
+              <button 
+                onClick={() => markAllAsRead()}
+                className="text-[10px] text-pink-400 hover:text-pink-300"
+              >
+                Wyczyść
+              </button>
             </div>
             <div className="max-h-96 overflow-y-auto">
               {notifications.map((n) => (

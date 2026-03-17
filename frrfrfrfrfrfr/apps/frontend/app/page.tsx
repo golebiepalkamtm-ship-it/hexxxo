@@ -7,25 +7,24 @@ import {
   ChevronRight,
   MapPin,
   Activity,
-  Sparkles,
   TrendingUp,
   MessageCircle,
   User,
+  Wallet,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import DashboardLayout from "@/components/DashboardLayout";
 import { useState, useEffect } from "react";
 import {
-  systemService,
   streamingService,
   classifiedsService,
-  billingService,
+  type Stream as APIStream,
 } from "@/lib/api";
-import * as Icons from "lucide-react";
+
 import { MatchOverlay } from "@/components/MatchOverlay";
 import { type SwipeCard } from "@/lib/api";
-import { NeonGlassCard } from "@/components/NeonGlassCard";
+import { HoloCard } from "@/components/ui/HoloCard";
 
 // Dashboard Components
 const SectionTitle = ({ title }: { title: string }) => (
@@ -49,8 +48,8 @@ const StreamCard = ({
   img: string;
 }) => (
   <Link href="/showup" className="block group">
-    <NeonGlassCard className="rounded-[2.5rem] overflow-hidden cursor-pointer border border-white/5 hover:border-hexxxo-purple/50 transition-all duration-700">
-      <div className="relative aspect-16/10">
+    <HoloCard className="rounded-[2.5rem] border border-white/5 hover:border-hexxxo-purple/50">
+      <div className="relative aspect-16/10 rounded-[2.2rem] overflow-hidden m-2">
         <Image
           src={img}
           className="object-cover transition-transform duration-1000 group-hover:scale-110 opacity-90 group-hover:opacity-100"
@@ -92,7 +91,7 @@ const StreamCard = ({
           </div>
         </div>
       </div>
-      <div className="p-6 bg-linear-to-b from-white/5 to-transparent border-t border-white/5">
+      <div className="p-6 bg-linear-to-b from-white/5 to-transparent border-t border-white/5 relative z-20">
         <div className="flex justify-between items-center">
           <div>
             <h4 className="text-white text-base font-black italic uppercase tracking-tighter mb-1 group-hover:text-hexxxo-pink transition-colors">
@@ -107,158 +106,33 @@ const StreamCard = ({
           </div>
         </div>
       </div>
-    </NeonGlassCard>
+    </HoloCard>
   </Link>
 );
 
 import { DatingSwipe } from "@/components/DatingSwipe";
 
 // Dashboard Components
-const FeaturedBanner = () => (
-  <NeonGlassCard className="col-span-12 mb-12 relative h-[450px] rounded-[3.5rem] overflow-hidden group border-none">
-    <Image
-      src="/baner.webp"
-      alt="Premium Banner"
-      fill
-      className="object-cover object-[50%_15%] transition-transform duration-[20s] group-hover:scale-110"
-    />
-    <div className="absolute inset-0 bg-linear-to-r from-black via-black/40 to-transparent z-10" />
-    <div className="absolute inset-0 bg-linear-to-t from-background via-transparent to-transparent opacity-60 z-10" />
+// FeaturedBanner removed as it is no longer used in the new layout.
 
-    {/* Banner Content */}
-    <div className="absolute inset-x-0 bottom-0 p-16 flex flex-col items-start gap-6 z-20">
-      <div className="flex items-center gap-3 bg-hexxxo-pink/20 border border-hexxxo-pink/40 px-4 py-2 rounded-2xl backdrop-blur-xl">
-        <Sparkles className="w-4 h-4 text-hexxxo-pink animate-pulse" />
-        <span className="text-[10px] font-black text-white uppercase tracking-[0.3em]">
-          PREMIUM EVENT LIVE
-        </span>
-      </div>
-      <h2 className="text-7xl font-black text-white italic uppercase tracking-tighter leading-none max-w-2xl drop-shadow-2xl">
-        MALWINA <span className="text-hexxxo-pink">VIP</span> <br />
-        <span className="text-hexxxo-cyan">EXCLUSIVE</span> SHOW
-      </h2>
-      <p className="text-white/40 text-sm font-medium uppercase tracking-[0.2em] max-w-md">
-        Dołącz do najbardziej wyczekiwanego wydarzenia sezonu. Tylko dla
-        posiadaczy karty GOLD VIP.
-      </p>
-      <div className="flex items-center gap-6 mt-4">
-        <button className="bg-white text-black px-10 py-5 rounded-4xl font-black text-[11px] tracking-[0.3em] uppercase hover:scale-105 active:scale-95 transition-all shadow-2xl">
-          REZERWUJ MIEJSCE
-        </button>
-        <div className="flex -space-x-4">
-          {[1, 2, 3, 4].map((i) => (
-            <div
-              key={i}
-              className="w-10 h-10 rounded-full border-2 border-background overflow-hidden relative grayscale hover:grayscale-0 transition-all"
-            >
-              <Image src={`https://i.pravatar.cc/100?u=${i}`} alt="user" fill />
-            </div>
-          ))}
-          <div className="w-10 h-10 rounded-full bg-white/10 border-2 border-background flex items-center justify-center text-[10px] font-bold text-white/40 backdrop-blur-xl">
-            +42k
-          </div>
-        </div>
-      </div>
-    </div>
-  </NeonGlassCard>
-);
+// GlobalStats removed as it is replaced by more optimized components in the sidebar.
 
-const defaultStats = [
-  {
-    label: "MODELKI ONLINE",
-    value: "1,240",
-    icon: "Activity",
-    color: "hexxxo-cyan",
-  },
-  {
-    label: "WIDZÓW LIVE",
-    value: "48.2k",
-    icon: "Play",
-    color: "hexxxo-pink",
-  },
-  {
-    label: "TRANSAKCJE BTC",
-    value: "1.24 BTC",
-    icon: "Wallet",
-    color: "hexxxo-purple",
-  },
-  {
-    label: "ZADOWOLENIE",
-    value: "99.8%",
-    icon: "Heart",
-    color: "emerald-400",
-  },
-];
-
-const GlobalStats = () => {
-  const [stats, setStats] = useState<typeof defaultStats>([]);
-
-  useEffect(() => {
-    const fetchStats = async () => {
-      try {
-        const data = await systemService.getStats();
-        setStats(data);
-      } catch (err) {
-        console.warn("Using default stats due to API error", err);
-        setStats(defaultStats);
-      }
-    };
-    fetchStats();
-  }, []);
-
-  return (
-    <div className="grid grid-cols-4 gap-6 mb-12 col-span-12">
-      {stats.map((stat, i) => {
-        const Icon = (Icons as unknown as Record<string, Icons.LucideIcon>)[stat.icon] || Icons.Activity;
-        return (
-          <NeonGlassCard
-            key={i}
-            className="rounded-4xl p-8 transition-all group overflow-hidden"
-          >
-            <div
-              className="absolute -right-4 -bottom-4 opacity-5 group-hover:opacity-10 transition-opacity z-0"
-            >
-              <Icon size={120} />
-            </div>
-            <p className="text-[9px] font-black text-white/30 uppercase tracking-[0.3em] mb-4">
-              {stat.label}
-            </p>
-            <div className="flex items-end gap-3">
-              <span className="text-4xl font-black text-white italic tracking-tighter leading-none">
-                {stat.value}
-              </span>
-              <div
-                className={`w-1.5 h-1.5 rounded-full mb-1 animate-pulse shadow-[0_0_8px_currentColor]`}
-                style={{
-                  color: stat.color.startsWith("#")
-                    ? stat.color
-                    : `var(--color-${stat.color})`,
-                  backgroundColor: "currentColor",
-                }}
-              />
-            </div>
-          </NeonGlassCard>
-        );
-      })}
-    </div>
-  );
-};
-
-const LiveStreamsSection = () => {
-  interface Stream {
-    id: number;
-    name: string;
-    viewers: string;
-    isPrivate?: boolean;
-    img: string;
-  }
-  const [streams, setStreams] = useState<Stream[]>([]);
+const LiveStreamsSection = ({ 
+  limit, 
+  gridClasses = "grid-cols-2 md:grid-cols-4 lg:grid-cols-6",
+  showTitle = true 
+}: { 
+  limit?: number; 
+  gridClasses?: string;
+  showTitle?: boolean;
+}) => {
+  const [streams, setStreams] = useState<APIStream[]>([]);
 
   useEffect(() => {
     const fetchStreams = async () => {
       try {
         const data = await streamingService.getStreams();
-        setStreams(data);
+        setStreams(data || []);
       } catch (err) {
         console.error("Failed to fetch streams", err);
       }
@@ -266,25 +140,31 @@ const LiveStreamsSection = () => {
     fetchStreams();
   }, []);
 
-  return (
-    <section>
-      <div className="flex items-center justify-between mb-8">
-        <SectionTitle title="TOP LIVE STREAMS" />
-        <div className="flex items-center gap-2">
-          <div className="w-2 h-2 rounded-full bg-hexxxo-purple shadow-[0_0_10px_rgba(188,19,254,0.8)]" />
-          <div className="w-2 h-2 rounded-full bg-green-500 shadow-[0_0_10px_rgba(34,197,94,0.8)]" />
-          <div className="w-2 h-2 rounded-full bg-hexxxo-pink shadow-[0_0_10px_rgba(255,45,117,0.6)]" />
-        </div>
-      </div>
+  if (streams.length === 0) return null;
 
-      <div className="grid grid-cols-2 gap-8">
-        {streams.map((stream) => (
+  const displayStreams = limit ? streams.slice(0, limit) : streams;
+
+  return (
+    <section className={showTitle ? "mb-12" : ""}>
+      {showTitle && (
+        <div className="flex items-center justify-between mb-8">
+          <SectionTitle title="TOP LIVE STREAMS" />
+          <div className="flex items-center gap-2">
+            <div className="w-2 h-2 rounded-full bg-hexxxo-purple shadow-[0_0_10px_rgba(188,19,254,0.8)]" />
+            <div className="w-2 h-2 rounded-full bg-green-500 shadow-[0_0_10px_rgba(34,197,94,0.8)]" />
+            <div className="w-2 h-2 rounded-full bg-hexxxo-pink shadow-[0_0_10px_rgba(255,45,117,0.6)]" />
+          </div>
+        </div>
+      )}
+
+      <div className={`grid ${gridClasses} gap-6`}>
+        {displayStreams.map((stream) => (
           <StreamCard
             key={stream.id}
-            name={stream.name}
-            viewers={stream.viewers}
-            isPrivate={stream.isPrivate}
-            img={stream.img}
+            name={stream.title}
+            viewers={String(stream.currentViewers)}
+            isPrivate={stream.isPremium}
+            img={stream.thumbnailUrl || ""}
           />
         ))}
       </div>
@@ -313,6 +193,8 @@ const EskortAdsSection = () => {
     };
     fetchAds();
   }, []);
+
+  if (ads.length === 0) return null;
 
   return (
     <section>
@@ -382,81 +264,72 @@ const EskortAdsSection = () => {
   );
 };
 
-const WalletSection = () => {
-  interface WalletData {
-    tokens: number;
-    btc: number;
-  }
-  const [wallet, setWallet] = useState<WalletData | null>(null);
+// WalletSection removed as it is replaced by the Wallet Hub in the right sidebar.
 
-  useEffect(() => {
-    const fetchWallet = async () => {
-      try {
-        const data = await billingService.getWallet();
-        setWallet({ tokens: data.tokens || 0, btc: data.btc || 0 });
-      } catch (err) {
-        console.error("Failed to fetch wallet", err);
-      }
-    };
-    fetchWallet();
-  }, []);
 
-  if (!wallet) return null;
-
-  return (
-    <section>
-      <SectionTitle title="MÓJ PORTFEL" />
-      <NeonGlassCard className="rounded-[3rem] p-10 space-y-10 overflow-hidden group">
-
-        <div className="grid grid-cols-1 gap-10 relative z-10">
-          <div className="flex items-center justify-between">
-            <div className="space-y-2">
-              <span className="text-[10px] font-black text-white/30 tracking-widest uppercase block">
-                ŻETONY:
-              </span>
-              <span className="text-5xl font-black text-white italic tracking-tighter block drop-shadow-[0_0_30px_rgba(188,19,254,0.4)] transition-all group-hover:text-hexxxo-purple">
-                {wallet.tokens}
-              </span>
-            </div>
-            <Link href="/wallet">
-              <button className="bg-linear-to-r from-hexxxo-purple to-green-500 text-white px-8 py-4 rounded-2xl font-black text-[10px] tracking-widest uppercase shadow-[0_10px_30px_rgba(188,19,254,0.3)] hover:scale-105 transition-transform active:scale-95 border border-hexxxo-purple/30">
-                DOŁADUJ / WYPŁAĆ
-              </button>
-            </Link>
-          </div>
-
-          <div className="flex items-center justify-between pt-6 border-t border-white/5">
-            <div className="space-y-2">
-              <span className="text-[10px] font-black text-white/30 tracking-widest uppercase block">
-                BTC:
-              </span>
-              <span className="text-4xl font-black text-white/90 italic tracking-tighter block drop-shadow-[0_0_20px_rgba(0,243,255,0.3)]">
-                {wallet.btc}
-              </span>
-            </div>
-            <Link href="/wallet">
-              <button className="bg-white/10 hover:bg-green-500 hover:text-black border border-green-500/30 px-8 py-4 rounded-2xl font-black text-[10px] tracking-widest uppercase transition-all shadow-lg text-white">
-                BTC EXCHANGE
-              </button>
-            </Link>
+const Footer = () => (
+  <footer className="mt-40 border-t border-white/5 bg-black/40 backdrop-blur-3xl relative z-10">
+    <div className="max-w-[1800px] mx-auto px-8 py-20">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-20">
+        <div className="space-y-8">
+          <div className="flex flex-col gap-6">
+            <Image
+              src="/logo-removebg-preview.png"
+              alt="HEXXXO"
+              width={200}
+              height={60}
+              className="object-contain transition-all duration-700 hover:drop-shadow-[0_0_30px_rgba(157,0,255,0.8)]"
+              unoptimized
+            />
+            <p className="text-white/40 text-[12px] leading-relaxed max-w-xs uppercase tracking-widest font-bold">
+              Najnowocześniejsza platforma rozrywkowa. Premium streaming, bezpieczne płatności i pełna anonimowość użytkowników szukających najwyższej jakości.
+            </p>
           </div>
         </div>
-
-        <div className="pt-10 flex items-center justify-between relative z-10">
-          <span className="text-[10px] font-mono text-white/20 tracking-widest uppercase">
-            KRYPTO PŁATNOŚCI:
-          </span>
-          <div className="flex items-center gap-3 bg-green-500/10 border border-green-500/20 px-4 py-2 rounded-full">
-            <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse shadow-[0_0_10px_rgba(34,197,94,1)]" />
-            <span className="text-[10px] font-black text-green-500 uppercase tracking-widest">
-              BITCOIN
-            </span>
+        <div className="space-y-8">
+          <h4 className="text-xs font-black text-white uppercase tracking-[0.5em] italic">PLATFORMA</h4>
+          <ul className="space-y-4">
+            {['ShowUp Live', 'EroDate Match', 'Eskort Classifieds', 'VIP Events'].map(link => (
+              <li key={link}><Link href="#" className="text-[13px] font-black text-white/30 hover:text-hexxxo-pink uppercase tracking-tighter italic transition-all hover:translate-x-2 inline-block">{link}</Link></li>
+            ))}
+          </ul>
+        </div>
+        <div className="space-y-8">
+          <h4 className="text-xs font-black text-white uppercase tracking-[0.5em] italic">SUPPORT</h4>
+          <ul className="space-y-4">
+            {['Privacy Policy', 'Terms of Service', 'Crypto Guide', 'Safety Center'].map(link => (
+              <li key={link}><Link href="#" className="text-[13px] font-black text-white/30 hover:text-hexxxo-cyan uppercase tracking-tighter italic transition-all hover:translate-x-2 inline-block">{link}</Link></li>
+            ))}
+          </ul>
+        </div>
+        <div className="space-y-8">
+          <h4 className="text-xs font-black text-white uppercase tracking-[0.5em] italic">NODES_STATUS</h4>
+          <div className="p-8 rounded-4xl bg-white/5 border border-white/10 backdrop-blur-2xl space-y-6 group hover:border-green-500/30 transition-all duration-500">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-black text-white/40 uppercase tracking-widest">Network_Core</span>
+              <div className="flex items-center gap-2">
+                <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse shadow-[0_0_12px_#22c55e]" />
+                <span className="text-[10px] font-black text-green-500 uppercase tracking-tighter">ONLINE</span>
+              </div>
+            </div>
+            <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
+              <div className="h-full w-[99%] bg-linear-to-r from-hexxxo-pink to-hexxxo-purple animate-pulse" />
+            </div>
+            <p className="text-[9px] font-mono text-white/20 uppercase tracking-[0.2em]">P2P_ENCRYPTION: ACTIVE</p>
           </div>
         </div>
-      </NeonGlassCard>
-    </section>
-  );
-};
+      </div>
+      <div className="mt-32 pt-12 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-10">
+        <span className="text-[11px] font-mono text-white/10 uppercase tracking-[1em]">© 2026 HEXXXO_ENTERPRISE_SYSTEM_V4.0. ALL_RIGHTS_RESERVED.</span>
+        <div className="flex items-center gap-16">
+          {['TELEGRAM', 'X_CORP', 'DISCORD'].map(social => (
+            <span key={social} className="text-[12px] font-black text-white/20 hover:text-white cursor-pointer transition-colors font-mono tracking-[0.2em]">{social}</span>
+          ))}
+        </div>
+      </div>
+    </div>
+  </footer>
+);
 
 export default function Home() {
   const [match, setMatch] = useState<{ isOpen: boolean; card: SwipeCard | null }>({
@@ -474,252 +347,219 @@ export default function Home() {
         userName="Ty"
         userImg="https://i.pravatar.cc/150?u=myuser"
       />
+      
       <div className="relative min-h-full">
-
-        {/* 3-COLUMN LAYOUT: Main Feed Center */}
-        <div className="max-w-[1800px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 px-4 lg:px-8 py-8 relative z-10">
+        <div className="max-w-[1800px] mx-auto px-4 lg:px-8 py-8 lg:py-20">
           
-          {/* MAIN FEED - CENTER (col-span-6) */}
-          <div className="col-span-1 lg:col-span-6 space-y-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 relative z-10">
             
-            {/* STORY BAR */}
-            <section>
-              <div className="flex items-center gap-3 mb-6">
-                <Sparkles className="w-5 h-5 text-hexxxo-pink animate-pulse drop-shadow-[0_0_8px_rgba(255,45,117,0.4)]" />
-                <h2 className="text-[11px] font-black text-white/60 uppercase tracking-[0.3em] italic">RELACJE NA ŻYWO</h2>
-              </div>
-              <NeonGlassCard className="flex gap-4 overflow-x-auto pb-4 custom-scrollbar p-4 border-none">
-                {[
-                  { name: "Anastazja", img: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=200", live: true },
-                  { name: "Bella", img: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=200", live: true },
-                  { name: "Kasia", img: "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=200", live: false },
-                  { name: "Elena", img: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200", live: true },
-                  { name: "Maja", img: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=200", live: false },
-                ].map((story, i) => (
-                  <Link key={i} href="/showup" className="flex-shrink-0 group cursor-pointer relative z-10">
-                    <div className={`w-20 h-20 rounded-2xl overflow-hidden border-2 transition-all ${
-                      story.live ? "border-hexxxo-pink shadow-[0_0_20px_rgba(255,45,117,0.4)] animate-pulse" : "border-white/20"
-                    }`}>
-                      <Image src={story.img} alt={story.name} width={80} height={80} className="object-cover group-hover:scale-110 transition-transform" />
-                    </div>
-                    <p className="text-[9px] font-black text-white/60 uppercase text-center mt-2 truncate w-20">{story.name}</p>
-                  </Link>
-                ))}
-              </NeonGlassCard>
-            </section>
-
-            {/* POST CARDS - INFINITE SCROLL FEED */}
-            <section className="space-y-6">
-
-              {[
-                {
-                  user: "@anastazja_vip",
-                  avatar: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=100",
-                  time: "15 min temu",
-                  content: "Nowy zestaw zdjęć już dostępny! Sprawdźcie mój profil",
-                  image: "https://images.unsplash.com/photo-1509631179647-0177331693ae?w=600",
-                  likes: 284,
-                  comments: 47,
-                },
-                {
-                  user: "@bella_lux",
-                  avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100",
-                  time: "1 godz. temu",
-                  content: "Dziś wieczorem LIVE stream o 20:00! Nie przegapcie ",
-                  image: "https://images.unsplash.com/photo-1496440737103-cd596325d314?w=600",
-                  likes: 432,
-                  comments: 89,
-                },
-                {
-                  user: "@kasia_gold",
-                  avatar: "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=100",
-                  time: "3 godz. temu",
-                  content: "Dziękuję za wsparcie! Osiągnęłam 10k obserwujących ",
-                  image: null,
-                  likes: 891,
-                  comments: 156,
-                },
-              ].map((post, i) => (
-                <NeonGlassCard key={i} className="rounded-3xl overflow-hidden transition-all border-none">
-                  <div className="p-6 flex items-center gap-4 bg-gradient-to-r from-hexxxo-purple/5 to-transparent">
-                    <div className="w-12 h-12 rounded-xl overflow-hidden border border-white/10">
-                      <Image src={post.avatar} alt={post.user} width={48} height={48} className="object-cover" />
-                    </div>
-                    <div className="grow">
-                      <h4 className="text-[12px] font-black text-white uppercase italic">{post.user}</h4>
-                      <p className="text-[9px] text-white/40 font-mono">{post.time}</p>
-                    </div>
-                    <button className="p-2 rounded-xl bg-white/5 hover:bg-white/10 transition-all">
-                      <ChevronRight className="w-4 h-4 text-white/40" />
-                    </button>
-                  </div>
-                  <div className="px-6 pb-4">
-                    <p className="text-[13px] text-white/80 leading-relaxed">{post.content}</p>
-                  </div>
-                  {post.image && (
-                    <div className="relative aspect-video">
-                      <Image src={post.image} alt="Post" fill className="object-cover" />
-                    </div>
-                  )}
-                  <div className="p-6 flex items-center gap-6 border-t border-hexxxo-purple/15 bg-gradient-to-r from-hexxxo-purple/3 to-green-500/5">
-                    <button className="flex items-center gap-2 group">
-                      <Heart className="w-5 h-5 text-white/40 group-hover:text-hexxxo-pink group-hover:fill-hexxxo-pink group-hover:drop-shadow-[0_0_6px_rgba(255,45,117,0.5)] transition-all" />
-                      <span className="text-[11px] font-black text-white/60 group-hover:text-hexxxo-pink">{post.likes}</span>
-                    </button>
-                    <button className="flex items-center gap-2 group">
-                      <MessageCircle className="w-5 h-5 text-white/40 group-hover:text-hexxxo-purple group-hover:drop-shadow-[0_0_6px_rgba(188,19,254,0.5)] transition-all" />
-                      <span className="text-[11px] font-black text-white/60 group-hover:text-hexxxo-purple">{post.comments}</span>
-                    </button>
-                  </div>
-                </NeonGlassCard>
-              ))}
-            </section>
-
-            {/* ESKORT ADS */}
-            <EskortAdsSection />
-          </div>
-
-          {/* RIGHT SIDEBAR - TRENDS & SUGGESTIONS (col-span-3) */}
-          <div className="col-span-1 lg:col-span-3 space-y-8">
-            
-            {/* TOP LIVE NOW */}
-            <section>
-              <div className="flex items-center gap-3 mb-6">
-                <Play className="w-5 h-5 text-hexxxo-purple animate-pulse drop-shadow-[0_0_8px_rgba(188,19,254,0.4)]" />
-                <h2 className="text-[11px] font-black text-white/60 uppercase tracking-[0.3em] italic">POPULARNE NA ŻYWO</h2>
-              </div>
-              <NeonGlassCard className="space-y-4 p-4 border-none">
-                {[
-                  { name: "@marta_w", viewers: "1,234", img: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=300" },
-                  { name: "@ania_stream", viewers: "856", img: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=300" },
-                  { name: "@julia_live", viewers: "432", img: "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=300" },
-                ].map((live, i) => (
-                  <Link key={i} href="/showup" className="block group relative z-10">
-                    <div className="glass-card rounded-2xl overflow-hidden transition-all border-white/5 group-hover:border-hexxxo-pink/30">
-                      <div className="relative aspect-video">
-                        <Image src={live.img} alt={live.name} fill className="object-cover group-hover:scale-105 transition-transform" />
-                        <div className="absolute top-3 left-3 px-3 py-1 bg-rose-500/90 rounded-lg flex items-center gap-2 backdrop-blur-md">
-                          <div className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-                          <span className="text-[8px] font-black text-white uppercase">LIVE</span>
+            {/* LEFT COLUMN - MASSIVE STATS & MATCH (col-span-3) */}
+            <aside className="hidden lg:block lg:col-span-3 space-y-12">
+              <section>
+                <div className="flex items-center gap-4 mb-10">
+                  <Activity className="w-6 h-6 text-hexxxo-cyan animate-pulse drop-shadow-[0_0_10px_#22d3ee]" />
+                  <h2 className="text-sm font-black text-white uppercase tracking-[0.5em] italic drop-shadow-[0_0_20px_rgba(34,211,238,0.3)]">NETWORK_STATS</h2>
+                </div>
+                {/* GIGANTIC STATS */}
+                <div className="grid grid-cols-1 gap-8">
+                  {[
+                    { label: "MODELKI ONLINE", value: "1,240", icon: Activity, color: "text-hexxxo-cyan", bg: "bg-hexxxo-cyan/10" },
+                    { label: "WIDZÓW LIVE", value: "48.2k", icon: Play, color: "text-hexxxo-pink", bg: "bg-hexxxo-pink/10" },
+                    { label: "TRANSAKCJE", value: "1.24 BTC", icon: Wallet, color: "text-hexxxo-purple", bg: "bg-hexxxo-purple/10" }
+                  ].map((stat, i) => (
+                    <HoloCard key={i} className="p-10 border-none bg-white/3 group hover:bg-white/5 transition-all duration-500 overflow-hidden rounded-4xl relative shadow-2xl">
+                      <div className="luxury-card-glow opacity-20 group-hover:opacity-40 transition-opacity" />
+                      <div className="relative z-10 flex flex-col gap-6">
+                        <div className={`w-14 h-14 rounded-2xl ${stat.bg} ${stat.color} flex items-center justify-center border border-white/5 group-hover:scale-110 group-hover:rotate-3 transition-all duration-500 shadow-xl`}>
+                          <stat.icon size={28} className="drop-shadow-[0_0_15px_currentColor]" />
                         </div>
-                        <div className="absolute bottom-3 left-3 px-3 py-1 bg-black/60 rounded-lg backdrop-blur-md">
-                          <span className="text-[9px] font-black text-white">{live.viewers} widzów</span>
+                        <div>
+                          <p className="text-[11px] font-black text-white/30 uppercase tracking-[0.4em] mb-2 group-hover:text-white/50 transition-colors">{stat.label}</p>
+                          <p className="text-5xl font-black text-white italic tracking-tighter drop-shadow-sm group-hover:translate-x-1 transition-transform">{stat.value}</p>
                         </div>
                       </div>
-                      <div className="p-4">
-                        <h4 className="text-[11px] font-black text-white uppercase italic">{live.name}</h4>
+                    </HoloCard>
+                  ))}
+                </div>
+              </section>
+
+              <section>
+                <div className="flex items-center gap-4 mb-8">
+                  <Heart className="w-6 h-6 text-hexxxo-pink animate-pulse" />
+                  <h2 className="text-sm font-black text-white/40 uppercase tracking-[0.5em] italic">MATCHING_HUB</h2>
+                </div>
+                <HoloCard className="p-2 h-[500px] border-none rounded-4xl overflow-hidden shadow-2xl">
+                  <DatingSwipe onMatch={(card) => {
+                    if (Math.random() > 0.7) setMatch({ isOpen: true, card });
+                  }} />
+                </HoloCard>
+              </section>
+            </aside>
+
+            {/* CENTER COLUMN - FEED & ADS (col-span-6) */}
+            <main className="col-span-1 lg:col-span-6 space-y-16">
+              
+              {/* COMPACT STORIES IN FEED */}
+              <section className="relative group/stories">
+                <div className="flex items-center gap-5 pb-4 overflow-x-auto scrollbar-hide">
+                  {[
+                    { name: "Anastazja", img: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=400", live: true },
+                    { name: "Bella", img: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=400", live: true },
+                    { name: "Kasia", img: "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=400", live: false },
+                    { name: "Elena", img: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400", live: true },
+                    { name: "Maja", img: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=400", live: false },
+                    { name: "Zuzanna", img: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400", live: true },
+                  ].map((story, i) => (
+                    <Link key={i} href="/showup" className="group/reel shrink-0">
+                      <div className="relative w-24 h-36 md:w-28 md:h-44 rounded-4xl overflow-hidden border border-white/10 transition-all duration-700 bg-white/5 shadow-lg group-hover/reel:border-hexxxo-pink/50">
+                        <Image src={story.img} alt={story.name} fill className="object-cover transition-transform duration-1000 group-hover/reel:scale-110 opacity-70 group-hover/reel:opacity-100" />
+                        <div className="absolute inset-0 bg-linear-to-t from-black/90 via-transparent to-transparent" />
+                        {story.live && (
+                          <div className="absolute top-3 left-3 px-2.5 py-1 bg-hexxxo-pink rounded-full border border-white/20 shadow-[0_0_15px_rgba(255,45,117,0.6)]">
+                            <span className="text-[8px] font-black text-white uppercase leading-none tracking-tighter">LIVE</span>
+                          </div>
+                        )}
+                        <p className="absolute bottom-4 left-4 right-4 text-[10px] font-black text-white uppercase italic truncate z-20 transition-all group-hover/reel:text-hexxxo-pink">{story.name}</p>
                       </div>
-                    </div>
-                  </Link>
-                ))}
-              </NeonGlassCard>
-            </section>
+                    </Link>
+                  ))}
+                </div>
+              </section>
 
-            {/* TRENDING HASHTAGS */}
-            <section>
-              <div className="flex items-center gap-3 mb-6">
-                <TrendingUp className="w-5 h-5 text-green-500 drop-shadow-[0_0_8px_rgba(34,197,94,0.5)]" />
-                <h2 className="text-[11px] font-black text-white/60 uppercase tracking-[0.3em] italic">POPULARNE DZIŚ</h2>
-              </div>
-              <div className="glass-card rounded-2xl p-6 space-y-4">
+              <EskortAdsSection />
+              
+              <section className="space-y-12">
                 {[
-                  { tag: "#warszawa", posts: "2,341" },
-                  { tag: "#livechat", posts: "1,892" },
-                  { tag: "#noweprofile", posts: "987" },
-                ].map((trend, i) => (
-                  <div key={i} className="flex items-center justify-between py-2 border-b border-green-500/20 last:border-0">
-                    <span className="text-[12px] font-black text-hexxxo-pink uppercase italic drop-shadow-[0_0_6px_rgba(255,45,117,0.4)]">{trend.tag}</span>
-                    <span className="text-[9px] text-white/40 font-mono">{trend.posts} postów</span>
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            {/* SUGGESTED PROFILES */}
-            <section>
-              <div className="flex items-center gap-3 mb-6">
-                <Sparkles className="w-5 h-5 text-hexxxo-purple drop-shadow-[0_0_8px_rgba(188,19,254,0.4)]" />
-                <h2 className="text-[11px] font-black text-white/60 uppercase tracking-[0.3em] italic">POLECANE PROFILE</h2>
-              </div>
-              <div className="space-y-3">
-                {[
-                  { name: "@kasia_m", followers: "98%", img: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100" },
-                  { name: "@julia_k", followers: "91%", img: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=100" },
-                ].map((profile, i) => (
-                  <div key={i} className="glass-card rounded-2xl p-4 flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-xl overflow-hidden border border-white/10">
-                      <Image src={profile.img} alt={profile.name} width={48} height={48} className="object-cover" />
+                  {
+                    user: "@anastazja_vip",
+                    avatar: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=100",
+                    time: "15 min temu",
+                    content: "Nowy zestaw zdjęć już dostępny! Sprawdźcie mój profil dla pełnej galerii. Dziś wyjątkowa promocja na dostęp VIP! 💎 Poczuj luksus w najwyższej jakości.",
+                    image: "https://images.unsplash.com/photo-1509631179647-0177331693ae?w=600",
+                    likes: 284,
+                    comments: 47,
+                  },
+                  {
+                    user: "@bella_lux",
+                    avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100",
+                    time: "1 godz. temu",
+                    content: "Dziś wieczorem największy LIVE tego miesiąca! Startujemy o 22:00. Będą niespodzianki, których nikt się nie spodziewa... 🔥 Rezerwuj żetony już teraz!",
+                    image: "https://images.unsplash.com/photo-1496440737103-cd596325d314?w=600",
+                    likes: 432,
+                    comments: 89,
+                  },
+                ].map((post, i) => (
+                  <HoloCard key={i} className="rounded-4xl overflow-hidden border-white/5 bg-white/2 shadow-2xl group/post">
+                    <div className="p-8 flex items-center justify-between border-b border-white/5 bg-white/2">
+                      <div className="flex items-center gap-5">
+                        <div className="w-14 h-14 rounded-2xl overflow-hidden border-2 border-hexxxo-pink/30 group-hover/post:border-hexxxo-pink transition-colors">
+                          <Image src={post.avatar} alt={post.user} width={56} height={56} className="object-cover" />
+                        </div>
+                        <div>
+                          <h4 className="text-[14px] font-black text-white uppercase italic tracking-tighter leading-none transition-colors group-hover/post:text-hexxxo-pink">{post.user}</h4>
+                          <p className="text-[11px] text-white/30 uppercase tracking-[0.2em] mt-2">{post.time}</p>
+                        </div>
+                      </div>
+                      <button className="w-12 h-12 rounded-2xl bg-white/5 hover:bg-white/10 flex items-center justify-center transition-all group-hover/post:bg-hexxxo-pink/20">
+                        <ChevronRight className="w-6 h-6 text-white/20 group-hover/post:text-white" />
+                      </button>
                     </div>
-                    <div className="grow">
-                      <h4 className="text-[11px] font-black text-white uppercase italic">{profile.name}</h4>
-                      <p className="text-[9px] text-white/40">{profile.followers} dopasowanie</p>
+                    <div className="px-10 py-8">
+                      <p className="text-[15px] text-white/90 leading-relaxed font-medium">{post.content}</p>
                     </div>
-                    <button className="px-4 py-2 bg-gradient-to-r from-hexxxo-pink to-hexxxo-purple rounded-xl text-[9px] font-black text-white uppercase hover:shadow-[0_0_20px_rgba(255,45,117,0.4)] transition-all">
-                      OBSERWUJ
-                    </button>
-                  </div>
+                    {post.image && (
+                      <div className="relative aspect-16/10 mx-8 mb-8 rounded-4xl overflow-hidden border border-white/5 shadow-2xl">
+                        <div className="absolute inset-0 bg-linear-to-tr from-hexxxo-pink/10 via-transparent to-hexxxo-purple/10 pointer-events-none z-10" />
+                        <Image src={post.image} alt="Post" fill className="object-cover transition-transform duration-[10s] group-hover/post:scale-105" />
+                      </div>
+                    )}
+                    <div className="p-8 flex items-center gap-12 border-t border-white/5 bg-white/2">
+                      <button className="flex items-center gap-4 group/action">
+                        <Heart className="w-6 h-6 text-white/30 group-hover/action:text-hexxxo-pink group-hover/action:fill-hexxxo-pink transition-all duration-300" />
+                        <span className="text-[13px] font-black text-white/30 group-hover/action:text-white uppercase tracking-widest">{post.likes}</span>
+                      </button>
+                      <button className="flex items-center gap-4 group/action">
+                        <MessageCircle className="w-6 h-6 text-white/30 group-hover/action:text-hexxxo-purple transition-all duration-300" />
+                        <span className="text-[13px] font-black text-white/30 group-hover/action:text-white uppercase tracking-widest">{post.comments}</span>
+                      </button>
+                    </div>
+                  </HoloCard>
                 ))}
-              </div>
-            </section>
+              </section>
+            </main>
 
-            {/* WALLET QUICK VIEW */}
-            <WalletSection />
+            {/* RIGHT COLUMN - WALLET & UTILS (col-span-3) */}
+            <aside className="hidden lg:block lg:col-span-3 space-y-12">
+              <section>
+                <div className="flex items-center gap-4 mb-8">
+                  <Wallet className="w-6 h-6 text-hexxxo-purple animate-pulse drop-shadow-[0_0_10px_#bc13fe]" />
+                  <h2 className="text-sm font-black text-white uppercase tracking-[0.5em] italic drop-shadow-[0_0_20px_rgba(188,19,254,0.3)]">USER_WALLET</h2>
+                </div>
+                <HoloCard className="p-10 border-none bg-linear-to-br from-hexxxo-purple/10 via-white/2 to-transparent rounded-4xl relative overflow-hidden group shadow-2xl">
+                  <div className="luxury-card-glow opacity-30 group-hover:opacity-50 transition-opacity" />
+                  <div className="relative z-10 space-y-10">
+                    <div>
+                      <span className="text-[11px] font-black text-white/20 uppercase tracking-[0.4em]">AVAILABLE_TOKENS</span>
+                      <p className="text-6xl font-black text-white italic tracking-tighter mt-2 group-hover:text-hexxxo-purple transition-all duration-500">12,450</p>
+                      <p className="text-[10px] font-mono text-white/10 mt-3 uppercase tracking-widest">ENCRYPTED_ASSETS_SECURED</p>
+                    </div>
+                    <button className="w-full py-6 bg-linear-to-r from-hexxxo-purple to-green-500 rounded-2xl text-[11px] font-black text-white uppercase tracking-[0.4em] shadow-[0_20px_40px_rgba(188,19,254,0.3)] hover:scale-[1.05] active:scale-95 transition-all duration-500 hover:shadow-hexxxo-purple/50">DEPOSIT_ASSETS</button>
+                  </div>
+                </HoloCard>
+              </section>
+
+              <section>
+                <div className="flex items-center justify-between mb-8">
+                  <div className="flex items-center gap-4">
+                    <Play className="w-6 h-6 text-hexxxo-pink animate-pulse" />
+                    <h2 className="text-sm font-black text-white uppercase tracking-[0.5em] italic">STREAMING_PROFILES</h2>
+                  </div>
+                  <Link href="/showup" className="text-[11px] font-black text-hexxxo-pink uppercase tracking-widest hover:text-white transition-colors">VIEW_ALL</Link>
+                </div>
+                <HoloCard className="p-8 space-y-8 border-none bg-white/3 rounded-4xl shadow-2xl">
+                  <LiveStreamsSection showTitle={false} gridClasses="grid-cols-1 gap-8" limit={3} />
+                </HoloCard>
+              </section>
+
+              <section>
+                <div className="flex items-center gap-4 mb-8">
+                  <TrendingUp className="w-6 h-6 text-green-500 animate-pulse" />
+                  <h2 className="text-sm font-black text-white/40 uppercase tracking-[0.5em] italic">TRENDING_NOW</h2>
+                </div>
+                <HoloCard className="p-12 space-y-8 border-none bg-white/3 rounded-4xl overflow-hidden shadow-2xl">
+                  <div className="luxury-card-glow opacity-5" />
+                  {[
+                    { tag: "#warszawa_vip", count: "2.4k", color: "text-hexxxo-pink" },
+                    { tag: "#crypto_exclusive", count: "1.8k", color: "text-hexxxo-purple" },
+                    { tag: "#hexxxo_live", count: "1.2k", color: "text-hexxxo-cyan" },
+                  ].map((trend, i) => (
+                    <div key={i} className="flex items-center justify-between py-2 border-b border-white/5 last:border-0 hover:translate-x-3 transition-all duration-500 cursor-pointer group">
+                      <span className={`text-[14px] font-black ${trend.color} uppercase italic group-hover:text-white transition-colors`}>{trend.tag}</span>
+                      <span className="text-[11px] font-mono text-white/10 tracking-widest">{trend.count}</span>
+                    </div>
+                  ))}
+                </HoloCard>
+              </section>
+            </aside>
+
           </div>
-
-          {/* LEFT SIDEBAR - QUICK ACTIONS (col-span-3, hidden on mobile) */}
-          <div className="hidden lg:block lg:col-span-3 space-y-8 lg:order-first">
-            
-            {/* QUICK DATING */}
-            <section>
-              <div className="flex items-center gap-3 mb-6">
-                <Heart className="w-5 h-5 text-hexxxo-pink animate-pulse drop-shadow-[0_0_8px_rgba(255,45,117,0.4)]" />
-                <h2 className="text-[11px] font-black text-white/60 uppercase tracking-[0.3em] italic">SZYBKIE DOPASOWANIA</h2>
-              </div>
-              <div className="glass-card rounded-3xl p-4">
-                <DatingSwipe onMatch={(card) => {
-                  if (Math.random() > 0.7) {
-                    setMatch({ isOpen: true, card });
-                  }
-                }} />
-              </div>
-            </section>
-
-            {/* GLOBAL STATS */}
-            <GlobalStats />
-
-            {/* FEATURED BANNER */}
-            <FeaturedBanner />
-
-            {/* LIVE STREAMS PREVIEW */}
-            <section>
-              <div className="flex items-center justify-between mb-6">
-                <SectionTitle title="TRANSMISJE NA ŻYWO" />
-                <Link 
-                  href="/showup"
-                  className="text-[9px] font-black text-hexxxo-pink hover:text-white transition-colors uppercase tracking-[0.3em]"
-                >
-                  ZOBACZ_WSZYSTKIE
-                </Link>
-              </div>
-              <LiveStreamsSection />
-            </section>
-          </div>
-
         </div>
 
-        {/* Mobile Bottom Navigation */}
-        <nav className="lg:hidden fixed bottom-0 left-0 right-0 bg-background/95 backdrop-blur-3xl border-t border-white/10 z-100 px-4 py-3">
+        <Footer />
+
+        {/* MOBILE NAVIGATION */}
+        <nav className="lg:hidden fixed bottom-0 left-0 right-0 bg-background/95 backdrop-blur-3xl border-t border-white/10 z-100 px-4 py-5 shadow-[0_-20px_40px_rgba(0,0,0,0.5)]">
           <div className="flex items-center justify-around">
             {[
-              { icon: Activity, label: "Strona", href: "/" },
-              { icon: Play, label: "Na Żywo", href: "/showup" },
-              { icon: Heart, label: "Randki", href: "/erodate" },
-              { icon: MessageCircle, label: "Wiadomości", href: "/messages" },
-              { icon: User, label: "Profil", href: "/profile" },
+              { icon: Activity, label: "Home", href: "/" },
+              { icon: Play, label: "Live", href: "/showup" },
+              { icon: Heart, label: "Match", href: "/erodate" },
+              { icon: MessageCircle, label: "Chat", href: "/messages" },
+              { icon: User, label: "Me", href: "/profile" },
             ].map((item) => (
-              <Link key={item.href} href={item.href} className="flex flex-col items-center gap-1 group">
-                <item.icon className="w-6 h-6 text-white/40 group-hover:text-hexxxo-pink transition-colors" />
-                <span className="text-[8px] font-black text-white/40 group-hover:text-hexxxo-pink uppercase">{item.label}</span>
+              <Link key={item.href} href={item.href} className="flex flex-col items-center gap-2 group">
+                <item.icon className="w-7 h-7 text-white/40 group-hover:text-hexxxo-pink transition-all duration-300 group-active:scale-90" />
+                <span className="text-[9px] font-black text-white/40 uppercase tracking-widest leading-none">{item.label}</span>
               </Link>
             ))}
           </div>
@@ -728,3 +568,5 @@ export default function Home() {
     </DashboardLayout>
   );
 }
+
+
